@@ -1,6 +1,18 @@
 const nodemailer = require('nodemailer');
 
-function createTransport() {
+// Versand über Azure Communication Services, falls konfiguriert (Produktion),
+// sonst über SMTP (lokal). Ohne beides wird die Mail nur ins Log geschrieben.
+let acsClient = null;
+function getAcsClient() {
+  if (!process.env.ACS_CONNECTION_STRING) return null;
+  if (!acsClient) {
+    const { EmailClient } = require('@azure/communication-email');
+    acsClient = new EmailClient(process.env.ACS_CONNECTION_STRING);
+  }
+  return acsClient;
+}
+
+function createSmtpTransport() {
   return nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: parseInt(process.env.SMTP_PORT || '587'),
@@ -13,11 +25,34 @@ function createTransport() {
   });
 }
 
-async function sendResetEmail(toEmail, token, appBaseUrl) {
-  if (!process.env.SMTP_USER || !process.env.SMTP_PASSWORD) {
-    throw new Error('SMTP nicht konfiguriert (SMTP_USER / SMTP_PASSWORD fehlen in .env)');
+async function sendMail({ to, subject, text }) {
+  const acs = getAcsClient();
+  if (acs) {
+    if (!process.env.MAIL_FROM) throw new Error('MAIL_FROM fehlt');
+    const poller = await acs.beginSend({
+      senderAddress: process.env.MAIL_FROM,
+      recipients: { to: [{ address: to }] },
+      content: { subject, plainText: text },
+    });
+    const result = await poller.pollUntilDone();
+    if (result.status !== 'Succeeded') {
+      throw new Error(`Mailversand ${result.status}: ${result.error?.message || ''}`);
+    }
+    return;
   }
+  if (process.env.SMTP_USER && process.env.SMTP_PASSWORD) {
+    await createSmtpTransport().sendMail({
+      from: process.env.MAIL_FROM || process.env.SMTP_FROM || process.env.SMTP_USER,
+      to,
+      subject,
+      text,
+    });
+    return;
+  }
+  console.warn(`[Mail nicht konfiguriert] an ${to}: ${subject}`);
+}
 
+async function sendResetEmail(toEmail, token, appBaseUrl) {
   const resetUrl = `${appBaseUrl.replace(/\/$/, '')}/reset-password?token=${token}`;
 
   const text =
@@ -29,13 +64,7 @@ async function sendResetEmail(toEmail, token, appBaseUrl) {
     'Falls du keinen Reset angefordert hast, kannst du diese Mail ignorieren.\n\n' +
     'PeerSkills';
 
-  const transport = createTransport();
-  await transport.sendMail({
-    from: process.env.SMTP_FROM || process.env.SMTP_USER,
-    to: toEmail,
-    subject: 'Passwort zurücksetzen – PeerSkills',
-    text,
-  });
+  await sendMail({ to: toEmail, subject: 'Passwort zurücksetzen – PeerSkills', text });
 }
 
-module.exports = { sendResetEmail };
+module.exports = { sendMail, sendResetEmail };

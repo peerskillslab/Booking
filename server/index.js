@@ -120,6 +120,7 @@ if (require('fs').existsSync(DIST)) {
 
 // --- Start ---
 initDb(); // non-blocking, runs in background
+require('./reminders').startReminders();
 app.listen(PORT, () => {
   console.log(`PeerSkills Server läuft auf http://localhost:${PORT}`);
 });

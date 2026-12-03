@@ -148,3 +148,11 @@ CREATE INDEX IF NOT EXISTS idx_bookings_course_id   ON bookings(course_id);
 CREATE INDEX IF NOT EXISTS idx_bookings_status      ON bookings(status);
 CREATE INDEX IF NOT EXISTS idx_feedbacks_course_id  ON course_feedbacks(course_id);
 CREATE INDEX IF NOT EXISTS idx_feedbacks_instructor ON course_feedbacks(instructor);
+
+CREATE TABLE IF NOT EXISTS email_reminders (
+  -- Verschickte Kurs-Erinnerungen, eine Zeile pro Buchung und Termin, verhindert doppelte Mails
+  booking_id   TEXT NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+  session_date TEXT NOT NULL,
+  sent_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (booking_id, session_date)
+);
