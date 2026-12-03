@@ -57,14 +57,14 @@ async function sendResetEmail(toEmail, token, appBaseUrl) {
 
   const text =
     'Hallo,\n\n' +
-    'du hast einen Passwort-Reset für dein PeerSkills-Konto angefordert.\n\n' +
+    'du hast einen Passwort-Reset für dein PeerSkills-Lab-Konto angefordert.\n\n' +
     'Klicke auf den folgenden Link, um ein neues Passwort zu setzen:\n' +
     `${resetUrl}\n\n` +
     'Der Link ist 1 Stunde gültig und kann nur einmal verwendet werden.\n\n' +
     'Falls du keinen Reset angefordert hast, kannst du diese Mail ignorieren.\n\n' +
-    'PeerSkills';
+    'PeerSkills Lab';
 
-  await sendMail({ to: toEmail, subject: 'Passwort zurücksetzen – PeerSkills', text });
+  await sendMail({ to: toEmail, subject: 'Passwort zurücksetzen – PeerSkills Lab', text });
 }
 
 module.exports = { sendMail, sendResetEmail };

@@ -69,7 +69,7 @@ function reminderText(b, session, appBaseUrl) {
     lines.push('Falls du nicht kommen kannst, melde dich bitte bei deiner Tutor:in.');
   }
   if (appBaseUrl) lines.push('', `Deine Buchungen: ${appBaseUrl.replace(/\/$/, '')}/MyBookings`);
-  lines.push('', 'Bis bald!', 'PeerSkills');
+  lines.push('', 'Bis bald!', 'PeerSkills Lab');
   return lines.join('\n');
 }
 
@@ -99,7 +99,7 @@ async function runReminders({ now = Date.now(), send = sendMail } = {}) {
       try {
         await send({
           to: b.user_email,
-          subject: `Erinnerung: ${b.course_title} am ${formatDate(session.date)}`,
+          subject: `Erinnerung: ${b.course_title} am ${formatDate(session.date)} – PeerSkills Lab`,
           text: reminderText(b, session, appBaseUrl),
         });
         sent++;
