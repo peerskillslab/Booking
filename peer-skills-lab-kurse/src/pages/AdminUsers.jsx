@@ -59,9 +59,9 @@ export default function AdminUsers() {
     },
   });
 
-  // Zusatzberechtigung «Inhalte bearbeiten»: Nur wer sie selbst hat, darf sie vergeben.
-  const contentEditorMutation = useMutation({
-    mutationFn: ({ id, value }) => peerskillslab.entities.User.update(id, { can_edit_content: value }),
+  // Zusatzberechtigungen «Inhalte bearbeiten» und «Jobs»: Nur wer sie selbst hat, darf sie vergeben.
+  const permissionMutation = useMutation({
+    mutationFn: ({ id, field, value }) => peerskillslab.entities.User.update(id, { [field]: value }),
     onSuccess: (_data, { value }) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.adminUsers() });
       toast({ title: value ? "Berechtigung erteilt" : "Berechtigung entzogen", duration: 2000 });
@@ -71,6 +71,8 @@ export default function AdminUsers() {
         title: "Fehler beim Ändern der Berechtigung",
         description: err.data?.error === "last_content_editor"
           ? "Mindestens eine Person muss Inhalte bearbeiten dürfen."
+          : err.data?.error === "last_job_manager"
+            ? "Mindestens eine Person muss Jobs verwalten dürfen."
           : err.status === 403
             ? "Nur Personen mit dieser Berechtigung dürfen sie vergeben."
             : "Bitte versuche es später erneut.",
@@ -213,10 +215,25 @@ export default function AdminUsers() {
                                   >
                                     <Checkbox
                                       checked={!!u.can_edit_content}
-                                      disabled={!currentUser.can_edit_content || u.id === currentUser.id || contentEditorMutation.isPending}
-                                      onCheckedChange={(v) => contentEditorMutation.mutate({ id: u.id, value: v === true })}
+                                      disabled={!currentUser.can_edit_content || u.id === currentUser.id || permissionMutation.isPending}
+                                      onCheckedChange={(v) => permissionMutation.mutate({ id: u.id, field: "can_edit_content", value: v === true })}
                                     />
                                     Inhalte bearbeiten
+                                  </label>
+                                )}
+                                {u.role === "admin" && (
+                                  <label
+                                    className="flex items-center gap-1.5 text-xs text-muted-foreground mr-1"
+                                    title={currentUser.can_manage_jobs
+                                      ? "Darf Stellenausschreibungen erstellen und bearbeiten"
+                                      : "Nur Personen mit dieser Berechtigung dürfen sie vergeben"}
+                                  >
+                                    <Checkbox
+                                      checked={!!u.can_manage_jobs}
+                                      disabled={!currentUser.can_manage_jobs || u.id === currentUser.id || permissionMutation.isPending}
+                                      onCheckedChange={(v) => permissionMutation.mutate({ id: u.id, field: "can_manage_jobs", value: v === true })}
+                                    />
+                                    Jobs
                                   </label>
                                 )}
                                 <Select

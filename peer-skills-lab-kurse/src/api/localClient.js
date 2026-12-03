@@ -215,6 +215,25 @@ export const localClient = {
     },
   },
 
+  // Interne Stellenausschreibungen. Lesen mit Login, Ändern nur mit Recht «Jobs».
+  jobs: {
+    list({ all = false } = {}) {
+      return apiFetch(all ? '/jobs?all=1' : '/jobs');
+    },
+    get(id) {
+      return apiFetch(`/jobs/${encodeURIComponent(id)}`);
+    },
+    create(data) {
+      return apiFetch('/jobs', { method: 'POST', body: JSON.stringify(data) });
+    },
+    update(id, data) {
+      return apiFetch(`/jobs/${encodeURIComponent(id)}`, { method: 'PATCH', body: JSON.stringify(data) });
+    },
+    remove(id) {
+      return apiFetch(`/jobs/${encodeURIComponent(id)}`, { method: 'DELETE' });
+    },
+  },
+
   // Bilder für die Infoseiten (Teamfotos, Partner-Logos). upload() nur für
   // Admins mit «Inhalte bearbeiten», liefert { url } zum Eintragen in den Inhalt.
   images: {

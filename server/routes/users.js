@@ -80,7 +80,17 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
       if (!req.user.can_edit_content) return res.status(403).json({ error: 'forbidden' });
       if (user.role !== 'admin') return res.status(400).json({ error: 'not_admin' });
     }
-    if (body.role !== undefined && body.role !== 'admin') body.can_edit_content = false;
+    if (body.can_manage_jobs !== undefined) {
+      if (typeof body.can_manage_jobs !== 'boolean') {
+        return res.status(400).json({ error: 'invalid_value' });
+      }
+      if (!req.user.can_manage_jobs) return res.status(403).json({ error: 'forbidden' });
+      if (user.role !== 'admin') return res.status(400).json({ error: 'not_admin' });
+    }
+    if (body.role !== undefined && body.role !== 'admin') {
+      body.can_edit_content = false;
+      body.can_manage_jobs = false;
+    }
 
     // Mindestens eine berechtigte Person muss bleiben, sonst kann niemand mehr
     // Inhalte bearbeiten oder die Berechtigung neu vergeben.
@@ -91,7 +101,14 @@ router.patch('/:id', requireRole('admin'), async (req, res) => {
       if (holders.rows[0].n <= 1) return res.status(409).json({ error: 'last_content_editor' });
     }
 
-    const { setClause, values, nextParam } = buildUpdate(body, ['role', 'full_name', 'studienjahr', 'can_edit_content']);
+    if (body.can_manage_jobs === false && user.can_manage_jobs) {
+      const holders = await pool.query(
+        `SELECT COUNT(*)::int AS n FROM users WHERE role = 'admin' AND can_manage_jobs = TRUE`
+      );
+      if (holders.rows[0].n <= 1) return res.status(409).json({ error: 'last_job_manager' });
+    }
+
+    const { setClause, values, nextParam } = buildUpdate(body, ['role', 'full_name', 'studienjahr', 'can_edit_content', 'can_manage_jobs']);
     if (!setClause) return res.json(sanitize(user));
     values.push(req.params.id);
 

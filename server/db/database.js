@@ -177,6 +177,24 @@ function initDb() {
         console.log('⚠ can_edit_content migration failed:', err.message);
       }
 
+      // Zusatzberechtigung «Jobs»: Stellenausschreibungen verwalten. Beim ersten
+      // Anlegen bekommen sie die Admins mit «Inhalte», damit jemand sie weitergeben kann.
+      try {
+        const col = await pool.query(`
+          SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'users' AND column_name = 'can_manage_jobs'
+        `);
+        if (col.rows.length === 0) {
+          await pool.query('ALTER TABLE users ADD COLUMN can_manage_jobs BOOLEAN NOT NULL DEFAULT FALSE');
+          const granted = await pool.query(
+            `UPDATE users SET can_manage_jobs = TRUE WHERE role = 'admin' AND can_edit_content = TRUE`
+          );
+          console.log(`✓ users.can_manage_jobs angelegt (${granted.rowCount} Admin(s) berechtigt)`);
+        }
+      } catch (err) {
+        console.log('⚠ can_manage_jobs migration failed:', err.message);
+      }
+
       // Kategorien und Kursrechte: Beim allerersten Start (Tabelle leer) die
       // bisher im Code hinterlegten Kategorien übernehmen und allen bestehenden
       // Tutor:innen alle Kategorien geben, damit niemand ausgesperrt wird.

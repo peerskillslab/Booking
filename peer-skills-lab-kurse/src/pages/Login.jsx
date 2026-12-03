@@ -74,6 +74,11 @@ export default function Login() {
         <p style={{ fontSize: 13, color: 'var(--psl-text-2, #5f5f63)', margin: '5px 0 24px' }}>
           {mode === 'login' ? 'Peer-to-Peer Clinical Skills Training' : 'Konto erstellen'}
         </p>
+        {/^\/(Jobs|JobDetail)/.test(sessionStorage.getItem('returnUrl') || '') && (
+          <p style={{ fontSize: 13, color: 'var(--psl-brand)', fontWeight: 600, margin: '-12px 0 20px' }}>
+            Melde dich an, um die offenen Stellen zu sehen.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: 11, textAlign: 'left' }}>
           {mode === 'register' && (

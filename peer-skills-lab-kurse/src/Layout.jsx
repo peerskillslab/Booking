@@ -16,6 +16,7 @@ const icons = {
   chart:    "M4 20V4M20 20H4 M7 12h3v5H7z M12 8h3v9h-3z M17 5h3v12h-3z",
   tag:      "M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z M8 8h.01",
   logout:   "M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l4-4-4-4M13 12H3",
+  briefcase: "M4 8.5A1.5 1.5 0 0 1 5.5 7h13A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5z M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7 M4 12.5h16",
   sun:      "M12 7.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9z M12 2v2.5M12 19.5V22M22 12h-2.5M4.5 12H2M19 5l-1.8 1.8M6.8 17.2 5 19M19 19l-1.8-1.8M6.8 6.8 5 5",
   moon:     "M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z",
 };
@@ -41,6 +42,7 @@ function navGroups(user) {
         { label: "Kurse",          path: "/",           icon: "book" },
         { label: "Meine Buchungen",path: "/MyBookings",  icon: "bookmark" },
         { label: "Meine Statistik",path: "/MyStats",     icon: "chart" },
+        { label: "Offene Stellen", path: "/Jobs",        icon: "briefcase" },
       ],
     },
     ...(user?.role === "admin" || user?.role === "tutor" ? [{
@@ -54,6 +56,7 @@ function navGroups(user) {
           { label: "Kategorien",      path: "/AdminCategories", icon: "tag" },
           { label: "Statistiken",     path: "/AdminStats",     icon: "chart" },
           ...(user?.can_edit_content ? [{ label: "Inhalte", path: "/AdminContent", icon: "pencil" }] : []),
+          ...(user?.can_manage_jobs ? [{ label: "Jobs verwalten", path: "/AdminJobs", icon: "briefcase" }] : []),
         ] : []),
       ],
     }] : []),
@@ -73,6 +76,9 @@ const PAGE_TITLES = {
   AdminContent: "Inhalte",
   AdminCategories: "Kategorien",
   MyProfile: "Profil",
+  Jobs: "Offene Stellen",
+  JobDetail: "Offene Stellen",
+  AdminJobs: "Jobs verwalten",
 };
 
 // ── Layout ────────────────────────────────────────────────────────────────────

@@ -156,3 +156,17 @@ CREATE TABLE IF NOT EXISTS email_reminders (
   sent_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   PRIMARY KEY (booking_id, session_date)
 );
+
+CREATE TABLE IF NOT EXISTS jobs (
+  -- Interne Stellenausschreibungen des Peer Skills Lab, nur für eingeloggte Personen sichtbar
+  id           TEXT PRIMARY KEY,
+  title        TEXT NOT NULL,
+  description  TEXT,
+  pensum       TEXT,
+  salary       TEXT,
+  deadline     TEXT,
+  status       TEXT NOT NULL DEFAULT 'published' CHECK (status IN ('published','draft')),
+  created_by   TEXT,
+  created_date TEXT NOT NULL DEFAULT to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
+  updated_date TEXT
+);

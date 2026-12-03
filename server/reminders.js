@@ -1,5 +1,6 @@
 const { getPool } = require('./db/database');
 const { sendMail } = require('./emailService');
+const { courseStart } = require('./utils');
 
 // Erinnerungsmails 24 h vor jedem Kurstermin. Läuft im Server selbst
 // (es gibt genau eine Instanz). Die Tabelle email_reminders merkt sich,
@@ -7,31 +8,10 @@ const { sendMail } = require('./emailService');
 
 const INTERVAL_MS = 15 * 60 * 1000;
 const WINDOW_MS = 24 * 60 * 60 * 1000;
-const TZ = 'Europe/Zurich';
-
-// Offset der Schweizer Zeit zu UTC (in ms) zu einem Zeitpunkt
-function tzOffset(utcMs) {
-  const parts = Object.fromEntries(
-    new Intl.DateTimeFormat('en-US', {
-      timeZone: TZ, hourCycle: 'h23',
-      year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', second: '2-digit',
-    }).formatToParts(new Date(utcMs)).map((p) => [p.type, p.value])
-  );
-  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute, +parts.second);
-  return asUtc - utcMs;
-}
-
-// "2026-12-04" + "18:15 - 20:00" (Schweizer Zeit) → Zeitpunkt in ms, oder null
+// Termin-Beginn als ms (Schweizer Zeit), oder null
 function sessionStart(date, time) {
-  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
-  if (!d) return null;
-  const t = /(\d{1,2})[:.](\d{2})/.exec(time || '');
-  const [h, m] = t ? [+t[1], +t[2]] : [0, 0];
-  const naive = Date.UTC(+d[1], +d[2] - 1, +d[3], h, m);
-  let utc = naive - tzOffset(naive);
-  utc = naive - tzOffset(utc); // zweiter Schritt für Tage mit Zeitumstellung
-  return utc;
+  const d = courseStart(date, time);
+  return d ? d.getTime() : null;
 }
 
 function sessionsOf(course) {

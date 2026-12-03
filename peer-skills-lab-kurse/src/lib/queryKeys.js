@@ -37,4 +37,9 @@ export const queryKeys = {
   // Kategorien
   categories: () => ["categories"],
   adminCategories: () => ["adminCategories"],
+
+  // Stellen
+  jobs: () => ["jobs"],
+  job: (id) => ["job", id],
+  adminJobs: () => ["adminJobs"],
 };

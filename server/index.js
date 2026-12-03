@@ -65,6 +65,7 @@ app.use('/api/entities/monthlystatshots', apiCors, require('./routes/monthlyStat
 app.use('/api/content',                   apiCors, require('./routes/content'));
 app.use('/api/categories',                apiCors, require('./routes/categories'));
 app.use('/api/images',                   apiCors, require('./routes/images'));
+app.use('/api/jobs',                     apiCors, require('./routes/jobs'));
 
 // --- JSON 404 for unknown /api/* routes ---
 app.use('/api', (req, res) => {

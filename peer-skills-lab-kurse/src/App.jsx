@@ -13,6 +13,9 @@ const AdminStats = lazy(() => import('./pages/AdminStats'));
 const AdminCourses = lazy(() => import('./pages/AdminCourses'));
 const AdminContent = lazy(() => import('./pages/AdminContent'));
 const AdminCategories = lazy(() => import('./pages/AdminCategories'));
+const Jobs = lazy(() => import('./pages/Jobs'));
+const JobDetail = lazy(() => import('./pages/JobDetail'));
+const AdminJobs = lazy(() => import('./pages/AdminJobs'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 
 // Regular imports for frequently used pages
@@ -94,6 +97,11 @@ const AuthenticatedApp = () => {
   }
 
   if (authError?.type === 'auth_required') {
+    // Geteilte Links auf Stellen: zur Anmeldung und danach zurück zur Stelle
+    if (/^\/(Jobs|JobDetail)$/.test(location.pathname)) {
+      sessionStorage.setItem('returnUrl', location.pathname + location.search);
+      return <Navigate to="/login" replace />;
+    }
     return <Navigate to="/AboutUs" replace />;
   }
 
@@ -114,6 +122,9 @@ const AuthenticatedApp = () => {
         <Route path="/AdminStats" element={page('AdminStats', AdminStats, { lazy: true })} />
         <Route path="/AdminContent" element={page('AdminContent', AdminContent, { lazy: true })} />
         <Route path="/AdminCategories" element={page('AdminCategories', AdminCategories, { lazy: true })} />
+        <Route path="/Jobs" element={page('Jobs', Jobs, { lazy: true })} />
+        <Route path="/JobDetail" element={page('JobDetail', JobDetail, { lazy: true })} />
+        <Route path="/AdminJobs" element={page('AdminJobs', AdminJobs, { lazy: true })} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </AnimatePresence>

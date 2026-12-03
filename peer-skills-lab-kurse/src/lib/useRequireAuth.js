@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/AuthContext";
 export const isAdminUser = (u) => u.role === "admin";
 export const isTutorOrAdmin = (u) => u.role === "admin" || u.role === "tutor";
 export const canEditContent = (u) => u.role === "admin" && !!u.can_edit_content;
+export const canManageJobs = (u) => u.role === "admin" && !!u.can_manage_jobs;
 
 /**
  * Ohne Login → zur Anmeldung (mit Rücksprung), ohne passende Rolle → Kursübersicht.

@@ -2,13 +2,24 @@ import React from "react";
 import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
 import { useTheme } from "@/lib/useTheme";
+import { useAuth } from "@/lib/AuthContext";
 
 export default function PublicLayout({ children }) {
   const [theme, toggleTheme] = useTheme();
+  const { user } = useAuth();
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--psl-content-bg)", fontFamily: "var(--psl-font)" }}>
-      <style>{`@media (max-width: 560px) { .psl-brand-name { display: none; } }`}</style>
+      {/* Schmale Bildschirme: kürzere Knopftexte, damit alle Knöpfe Platz haben */}
+      <style>{`
+        .psl-pub-short { display: none; }
+        @media (max-width: 560px) {
+          .psl-brand-name { display: none; }
+          .psl-pub-btn { padding: 0 10px !important; font-size: 12.5px !important; }
+          .psl-pub-long { display: none; }
+          .psl-pub-short { display: inline; }
+        }
+      `}</style>
       {/* Top bar */}
       <header style={{
         display: "flex", alignItems: "center", justifyContent: "space-between",
@@ -54,9 +65,12 @@ export default function PublicLayout({ children }) {
             )}
           </button>
 
-          {/* Tutor:in werden — im Header, damit der Einstieg sofort sichtbar ist */}
+          {/* Offene Stellen: nur mit Login sichtbar. Ohne Login zur Anmeldung,
+              danach geht es direkt zu den Stellen. */}
           <Link
-            to="/TutorWerden"
+            to={user ? "/Jobs" : "/login"}
+            onClick={() => { if (!user) sessionStorage.setItem("returnUrl", "/Jobs"); }}
+            className="psl-pub-btn"
             style={{
               height: 38, padding: "0 16px", borderRadius: 10,
               border: "1.5px solid var(--psl-brand)", background: "transparent",
@@ -66,12 +80,32 @@ export default function PublicLayout({ children }) {
               textDecoration: "none", letterSpacing: "0.01em", whiteSpace: "nowrap",
             }}
           >
-            Tutor:in werden
+            <span className="psl-pub-long">Offene Stellen</span>
+            <span className="psl-pub-short">Stellen</span>
+          </Link>
+
+          {/* Tutor:in werden — im Header, damit der Einstieg sofort sichtbar ist */}
+          <Link
+            to="/TutorWerden"
+            className="psl-pub-btn"
+            style={{
+              height: 38, padding: "0 16px", borderRadius: 10,
+              border: "1.5px solid var(--psl-brand)", background: "transparent",
+              color: "var(--psl-brand)",
+              fontSize: 13.5, fontWeight: 600,
+              display: "flex", alignItems: "center",
+              textDecoration: "none", letterSpacing: "0.01em", whiteSpace: "nowrap",
+            }}
+          >
+            <span className="psl-pub-long">Tutor:in werden</span>
+            <span className="psl-pub-short">Tutor:in</span>
           </Link>
 
           {/* Login button */}
           <Link
             to="/login"
+            onClick={() => sessionStorage.removeItem("returnUrl")}
+            className="psl-pub-btn"
             style={{
               height: 38, padding: "0 16px", borderRadius: 10, border: "none",
               background: "var(--psl-brand)", color: "#fff",
