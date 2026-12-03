@@ -101,9 +101,10 @@ export default function PublicLayout({ children }) {
             <span className="psl-pub-short">Tutor:in</span>
           </Link>
 
-          {/* Login button */}
+          {/* Login button. Eingeloggt führt er direkt in die App, statt
+              nochmals das Anmeldefenster zu zeigen. */}
           <Link
-            to="/login"
+            to={user ? "/" : "/login"}
             onClick={() => sessionStorage.removeItem("returnUrl")}
             className="psl-pub-btn"
             style={{
@@ -117,7 +118,12 @@ export default function PublicLayout({ children }) {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: 13, height: 13 }}>
               <path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 16l4-4-4-4M13 12H3" />
             </svg>
-            Anmelden
+            {user ? (
+              <>
+                <span className="psl-pub-long">Zu den Kursen</span>
+                <span className="psl-pub-short">Kurse</span>
+              </>
+            ) : "Anmelden"}
           </Link>
         </div>
       </header>
