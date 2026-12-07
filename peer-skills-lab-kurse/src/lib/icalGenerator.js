@@ -1,4 +1,3 @@
-import { CONTACT_EMAIL } from "@/lib/contact";
 export const DEFAULT_LOCATION = 'Raum 135 (1 OG, rechte Flurseite)';
 
 /**
@@ -41,7 +40,8 @@ function foldLine(line) {
   return out.join('\r\n ');
 }
 
-export function generateICalFile(course) {
+// contactEmail: Kontakt-Mail aus Admin → Einstellungen (useSettings)
+export function generateICalFile(course, contactEmail) {
   const eventId = `${course.id}@peerskillslab.ch`;
 
   // Parse date safely — handle dd.MM.yyyy and yyyy-MM-dd formats
@@ -87,7 +87,7 @@ export function generateICalFile(course) {
     `DESCRIPTION:${escapeText(course.description)}`,
     `LOCATION:${escapeText(course.location || DEFAULT_LOCATION)}`,
     // ORGANIZER erwartet eine CAL-ADDRESS (mailto:), kein Klartextname.
-    `ORGANIZER;CN=${escapeText(course.instructor || 'PeerSkills Lab')}:mailto:${CONTACT_EMAIL}`,
+    `ORGANIZER;CN=${escapeText(course.instructor || 'PeerSkills Lab')}:mailto:${contactEmail || 'info@peerskillslab.ch'}`,
     'END:VEVENT',
     'END:VCALENDAR',
   ];
@@ -95,8 +95,8 @@ export function generateICalFile(course) {
   return lines.map(foldLine).join('\r\n');
 }
 
-export function downloadICalFile(course) {
-  const ical = generateICalFile(course);
+export function downloadICalFile(course, contactEmail) {
+  const ical = generateICalFile(course, contactEmail);
   const blob = new Blob([ical], { type: 'text/calendar; charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');

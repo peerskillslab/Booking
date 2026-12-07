@@ -58,7 +58,11 @@ router.get('/:key', checkKey, async (req, res) => {
     const row = result.rows[0] || { key: req.params.key, value: null, updated_by: null, updated_date: null };
     // Für Server-Einstellungen die Standards mitliefern, damit sie nur an einer Stelle stehen
     const defaults = siteSettings.DEFAULTS[req.params.key];
-    res.json(defaults ? { ...row, defaults } : row);
+    if (!defaults) return res.json(row);
+    // Für «settings» zusätzlich die geprüften Werte, damit das Frontend die
+    // Grenzwerte nicht selbst nachbauen muss
+    const effective = req.params.key === 'settings' ? await siteSettings.getSettings() : undefined;
+    res.json({ ...row, defaults, ...(effective ? { effective } : {}) });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Database error' });

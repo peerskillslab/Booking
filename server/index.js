@@ -1,28 +1,15 @@
-console.log('=== Starting PeerSkills Server ===');
-
 try {
   require('dotenv').config();
-  console.log('✓ dotenv loaded');
-} catch (err) {
-  console.log('Note: .env file not found (OK in production)');
+} catch {
+  // Keine .env-Datei: in Produktion normal
 }
 
-console.log('Loading dependencies...');
 const express = require('express');
 const cors = require('cors');
 const compression = require('compression');
 const path = require('path');
-
-console.log('Loading database module...');
-let initDb;
-try {
-  const db = require('./db/database');
-  initDb = db.initDb;
-  console.log('✓ Database module loaded');
-} catch (err) {
-  console.error('✗ Database module failed:', err.message);
-  process.exit(1);
-}
+const fs = require('fs');
+const { initDb } = require('./db/database');
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -31,21 +18,29 @@ const PORT = process.env.PORT || 3001;
 // Ohne trust proxy teilen sich alle Nutzer:innen einen Rate-Limit-Eimer.
 app.set('trust proxy', 1);
 
-console.log(`Port: ${PORT}`);
-console.log(`Database: ${process.env.DATABASE_URL ? 'configured' : 'NOT SET'}`);
-console.log('=== Setup complete ===');
-
-// CORS nur für API-Routen: erlaubt localhost (dev) und jede https-Domain (ngrok, prod)
+// Die App ruft die API von der eigenen Adresse auf (gleicher Ursprung, kein CORS
+// nötig). Fremde Webseiten dürfen sie nicht aus dem Browser heraus aufrufen.
+// Erlaubt sind nur die lokale Entwicklung und zusätzlich CORS_ORIGINS (kommagetrennt).
+const extraOrigins = (process.env.CORS_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
 const apiCors = cors({
   origin: (origin, cb) => {
-    if (!origin) return cb(null, true);                          // curl / same-origin
-    if (/^http:\/\/localhost(:\d+)?$/.test(origin)) return cb(null, true);  // lokale Entwicklung
-    if (/^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin)) return cb(null, true);  // 127.0.0.1
-    if (/^https:\/\//.test(origin)) return cb(null, true);      // ngrok / prod (https)
-    if (/^http:\/\/\d+\.\d+\.\d+\.\d+/.test(origin)) return cb(null, true);  // IP-Adressen (Hetzner)
-    cb(new Error('CORS: not allowed'));
+    if (!origin) return cb(null, true);                                       // gleicher Ursprung / curl
+    if (/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) return cb(null, true);
+    if (extraOrigins.includes(origin)) return cb(null, true);
+    cb(null, false);                                                          // ohne CORS-Header: Browser blockiert
   },
   credentials: true,
+});
+
+app.disable('x-powered-by');
+// Grundlegende Sicherheits-Header für alle Antworten
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');               // nur die eigene Vorschau darf einbetten
+  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
+  next();
 });
 
 // gzip für alle Antworten: JavaScript und JSON schrumpfen damit auf rund ein Viertel.
@@ -88,11 +83,8 @@ app.use('/api', (err, req, res, next) => {
 
 // --- Statische Frontend-Dateien (kein CORS nötig) ---
 const DIST = path.join(__dirname, 'public');
-console.log(`Frontend path: ${DIST}`);
-console.log(`Frontend exists: ${require('fs').existsSync(DIST)}`);
 
-if (require('fs').existsSync(DIST)) {
-  console.log('✓ Serving frontend from', DIST);
+if (fs.existsSync(DIST)) {
   app.use(express.static(DIST, {
     setHeaders(res, filePath) {
       if (filePath.includes(`${path.sep}assets${path.sep}`)) {
@@ -115,12 +107,12 @@ if (require('fs').existsSync(DIST)) {
     res.sendFile(path.join(DIST, 'index.html'));
   });
 } else {
-  console.warn('⚠ Frontend not found at', DIST);
+  console.warn('Frontend fehlt unter', DIST);
   app.get('/', (req, res) => res.send('Frontend not found'));
 }
 
 // --- Start ---
-initDb(); // non-blocking, runs in background
+initDb(); // läuft im Hintergrund, blockiert den Start nicht
 require('./reminders').startReminders();
 app.listen(PORT, () => {
   console.log(`PeerSkills Server läuft auf http://localhost:${PORT}`);

@@ -1,7 +1,5 @@
-const nodemailer = require('nodemailer');
-
-// Versand über Azure Communication Services, falls konfiguriert (Produktion),
-// sonst über SMTP (lokal). Ohne beides wird die Mail nur ins Log geschrieben.
+// Versand über Azure Communication Services (ACS_CONNECTION_STRING + MAIL_FROM).
+// Ohne Konfiguration (z. B. lokal) wird die Mail nur ins Log geschrieben.
 let acsClient = null;
 function getAcsClient() {
   if (!process.env.ACS_CONNECTION_STRING) return null;
@@ -10,19 +8,6 @@ function getAcsClient() {
     acsClient = new EmailClient(process.env.ACS_CONNECTION_STRING);
   }
   return acsClient;
-}
-
-function createSmtpTransport() {
-  return nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
-    port: parseInt(process.env.SMTP_PORT || '587'),
-    secure: false,
-    requireTLS: true,
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASSWORD,
-    },
-  });
 }
 
 async function sendMail({ to, subject, text }) {
@@ -38,15 +23,6 @@ async function sendMail({ to, subject, text }) {
     if (result.status !== 'Succeeded') {
       throw new Error(`Mailversand ${result.status}: ${result.error?.message || ''}`);
     }
-    return;
-  }
-  if (process.env.SMTP_USER && process.env.SMTP_PASSWORD) {
-    await createSmtpTransport().sendMail({
-      from: process.env.MAIL_FROM || process.env.SMTP_FROM || process.env.SMTP_USER,
-      to,
-      subject,
-      text,
-    });
     return;
   }
   console.warn(`[Mail nicht konfiguriert] an ${to}: ${subject}`);

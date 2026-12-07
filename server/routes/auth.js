@@ -162,7 +162,18 @@ router.patch('/me', limitPasswordChange, requireAuth, async (req, res) => {
 
     // If changing email, validate format and uniqueness
     if (email !== undefined) {
-      const trimmedEmail = email.toLowerCase().trim();
+      const trimmedEmail = String(email).toLowerCase().trim();
+      // Neue Login-Adresse nur mit dem aktuellen Passwort: Sonst könnte jemand an
+      // einem fremden, eingeloggten Gerät das Konto übernehmen.
+      if (trimmedEmail !== req.user.email) {
+        if (!current_password) {
+          return res.status(400).json({ error: 'current_password required to change email' });
+        }
+        const pw = await pool.query('SELECT password_hash FROM users WHERE id = $1', [req.user.id]);
+        if (!(await bcrypt.compare(String(current_password), pw.rows[0].password_hash))) {
+          return res.status(401).json({ error: 'current_password is incorrect' });
+        }
+      }
       if (!trimmedEmail) {
         return res.status(400).json({ error: 'email is required' });
       }

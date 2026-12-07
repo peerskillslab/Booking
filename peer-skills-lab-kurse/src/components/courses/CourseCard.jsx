@@ -1,10 +1,10 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
 import { format } from "date-fns";
 import { de } from "date-fns/locale";
 import { getCategoryOklch } from "@/lib/categoryStyles";
 import { parseCourseDate } from "@/lib/courseUtils";
+import { getInitials } from "@/lib/utils";
 import ShortNoticeBanner from "@/components/courses/ShortNoticeBanner";
 
 const LEVEL_LABELS = {
@@ -16,13 +16,6 @@ const LEVEL_LABELS = {
   "ab 5. Studienjahr":   "AB 5. STUDI-JAHR",
   "ab 6. Studienjahr":   "AB 6. STUDI-JAHR",
 };
-
-function initials(name) {
-  if (!name) return "?";
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0][0].toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 
 export default function CourseCard({ course }) {
   const current = course.current_participants || 0;
@@ -41,7 +34,7 @@ export default function CourseCard({ course }) {
   const levelLabel = course.level ? (LEVEL_LABELS[course.level] || course.level.toUpperCase()) : null;
 
   return (
-    <Link to={createPageUrl("CourseDetail") + `?id=${course.id}`} style={{ textDecoration: "none" }}>
+    <Link to={`/CourseDetail?id=${course.id}`} style={{ textDecoration: "none" }}>
       <div className="psl-course-card">
 
         {/* Header: date box + badges */}
@@ -98,7 +91,7 @@ export default function CourseCard({ course }) {
         <div className="psl-cc-foot">
           <div className="psl-cc-instructor">
             <div className="psl-cc-avatar" style={{ background: colors.solid }}>
-              {initials(course.instructor)}
+              {getInitials(course.instructor)}
             </div>
             <div className="psl-cc-instructor-info">
               <span className="psl-cc-instructor-name">{course.instructor || "—"}</span>

@@ -32,6 +32,8 @@ export default function MyProfile() {
   const [status, setStatus] = useState(null); // success | error
   const [message, setMessage] = useState("");
   const [emailConfirmDialogOpen, setEmailConfirmDialogOpen] = useState(false);
+  // Eine neue Login-Adresse braucht das aktuelle Passwort (Schutz bei fremdem, eingeloggtem Gerät)
+  const [emailPassword, setEmailPassword] = useState("");
 
   // Password change fields
   const [currentPassword, setCurrentPassword] = useState("");
@@ -142,7 +144,7 @@ export default function MyProfile() {
     handleSave();
   };
 
-  const handleSave = async () => {
+  const handleSave = async (passwordForEmail) => {
     const trimmedEmail = email.trim();
 
     setLoading(true);
@@ -152,8 +154,10 @@ export default function MyProfile() {
       await peerskillslab.auth.updateMe({
         full_name: fullName,
         email: trimmedEmail,
-        studienjahr: parseInt(studienjahr)
+        studienjahr: parseInt(studienjahr),
+        ...(passwordForEmail ? { current_password: passwordForEmail } : {}),
       });
+      setEmailPassword("");
       await checkAppState();
       setStatus("success");
       setMessage("Profil erfolgreich aktualisiert!");
@@ -163,6 +167,8 @@ export default function MyProfile() {
       const errorMsg = error.data?.error || "Fehler beim Speichern der Änderungen.";
       if (errorMsg === 'email_taken') {
         setMessage("E-Mail-Adresse ist bereits vergeben.");
+      } else if (errorMsg === 'current_password is incorrect' || errorMsg === 'current_password required to change email') {
+        setMessage("Das Passwort ist falsch. Die E-Mail-Adresse wurde nicht geändert.");
       } else {
         setMessage(errorMsg);
       }
@@ -396,12 +402,20 @@ export default function MyProfile() {
             <AlertDialogHeader>
               <AlertDialogTitle>E-Mail-Adresse wirklich ändern?</AlertDialogTitle>
               <AlertDialogDescription>
-                Deine E-Mail-Adresse ist dein Login-Passwort. Nach der Änderung musst du dich mit der neuen E-Mail-Adresse anmelden.
+                Deine E-Mail-Adresse ist dein Login. Nach der Änderung meldest du dich mit der neuen Adresse an.
+                Bestätige die Änderung mit deinem aktuellen Passwort.
               </AlertDialogDescription>
             </AlertDialogHeader>
+            <Input
+              type="password"
+              autoComplete="current-password"
+              placeholder="Aktuelles Passwort"
+              value={emailPassword}
+              onChange={(e) => setEmailPassword(e.target.value)}
+            />
             <AlertDialogFooter className="flex-col gap-2 sm:flex-row">
-              <AlertDialogCancel className="mt-0">Abbrechen</AlertDialogCancel>
-              <AlertDialogAction onClick={() => { setEmailConfirmDialogOpen(false); handleSave(); }}>
+              <AlertDialogCancel className="mt-0" onClick={() => setEmailPassword("")}>Abbrechen</AlertDialogCancel>
+              <AlertDialogAction disabled={!emailPassword} onClick={() => { setEmailConfirmDialogOpen(false); handleSave(emailPassword); }}>
                 Ja, E-Mail ändern
               </AlertDialogAction>
             </AlertDialogFooter>

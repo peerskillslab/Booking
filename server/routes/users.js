@@ -1,7 +1,7 @@
 const express = require('express');
 const { getPool } = require('../db/database');
 const { authenticate, requireAuth, requireRole } = require('../middleware/authenticate');
-const { parseSort, buildUpdate, sanitizeUser: sanitize } = require('../utils');
+const { parseSort, buildUpdate, courseStart, sanitizeUser: sanitize } = require('../utils');
 
 const router = express.Router();
 router.use(authenticate);
@@ -184,19 +184,36 @@ router.delete('/:id', requireAuth, async (req, res) => {
     try {
       await client.query('BEGIN');
 
-      // Offene Buchungen freigeben, sonst zählt current_participants eine
-      // Person weiter, die es nicht mehr gibt.
-      const freed = await client.query(
-        `DELETE FROM bookings WHERE user_email = $1 AND status = 'confirmed' RETURNING course_id`,
-        [target.rows[0].email]
+      // Buchungen für Kurse, die noch nicht begonnen haben, freigeben: Der Platz
+      // wird wieder frei. Buchungen vergangener Kurse bleiben anonymisiert stehen,
+      // damit Teilnehmerzahlen und Statistiken stimmen.
+      const email = target.rows[0].email;
+      const own = await client.query(
+        `SELECT b.id, b.status, b.course_id, c.date, c.time
+           FROM bookings b JOIN courses c ON c.id = b.course_id
+          WHERE b.user_email = $1`,
+        [email]
       );
-      for (const row of freed.rows) {
-        await client.query(
-          'UPDATE courses SET current_participants = GREATEST(0, current_participants - 1) WHERE id = $1',
-          [row.course_id]
-        );
+      const now = Date.now();
+      for (const b of own.rows) {
+        const start = courseStart(b.date, b.time);
+        if (start && start.getTime() > now) {
+          await client.query('DELETE FROM bookings WHERE id = $1', [b.id]);
+          if (b.status === 'confirmed') {
+            await client.query(
+              'UPDATE courses SET current_participants = GREATEST(0, current_participants - 1) WHERE id = $1',
+              [b.course_id]
+            );
+          }
+        }
       }
-      await client.query('DELETE FROM bookings WHERE user_email = $1', [target.rows[0].email]);
+      const anon = `geloescht-${req.params.id}@konto.invalid`;
+      await client.query(
+        `UPDATE bookings SET user_email = $1, user_name = 'Gelöschtes Konto', notes = NULL,
+                created_by = CASE WHEN created_by = $2 THEN $1 ELSE created_by END
+          WHERE user_email = $2`,
+        [anon, email]
+      );
       await client.query('DELETE FROM users WHERE id = $1', [req.params.id]);
 
       await client.query('COMMIT');

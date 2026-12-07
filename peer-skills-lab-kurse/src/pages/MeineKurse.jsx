@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { CalendarPlus, Trash2, Loader2, Users, Archive, Mail, Calendar } from "lucide-react";
 import { downloadICalFile } from "@/lib/icalGenerator";
+import { useSettings } from "@/lib/useSettings";
 import { motion } from "framer-motion";
 import BookingsDialog from "@/components/tutor/BookingsDialog";
 import AttendanceDialog from "@/components/tutor/AttendanceDialog";
@@ -26,6 +27,7 @@ export default function MeineKurse() {
   const [deleteError, setDeleteError] = useState(null);
   const queryClient = useQueryClient();
   const { user } = useRequireAuth(isTutorOrAdmin);
+  const { contactEmail } = useSettings();
 
   const { data: myCourses = [], isLoading } = useQuery({
     queryKey: queryKeys.tutorCourses(user?.email),
@@ -91,7 +93,7 @@ export default function MeineKurse() {
           </div>
           {!isPastCourse && (
             <div className="flex gap-2 flex-wrap">
-              <Button variant="outline" onClick={() => downloadICalFile(course)} title="Zu Kalender hinzufügen" style={{ height: 34, borderRadius: 9 }}>
+              <Button variant="outline" onClick={() => downloadICalFile(course, contactEmail)} title="Zu Kalender hinzufügen" style={{ height: 34, borderRadius: 9 }}>
                 <Calendar className="w-3.5 h-3.5 mr-1" /> Kalendereintrag
               </Button>
               <Button variant="outline" onClick={() => openBookings(course)} style={{ height: 34, borderRadius: 9 }}>

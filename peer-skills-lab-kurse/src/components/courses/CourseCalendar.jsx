@@ -15,7 +15,6 @@ import { de } from "date-fns/locale";
 import { ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
 import { getCategoryOklch } from "@/lib/categoryStyles";
 import { parseCourseDate } from "@/lib/courseUtils";
 
@@ -23,7 +22,7 @@ function CourseChip({ course }) {
   const color = getCategoryOklch(course.category);
   return (
     <Link
-      to={createPageUrl("CourseDetail") + `?id=${course.id}`}
+      to={`/CourseDetail?id=${course.id}`}
       onClick={(e) => e.stopPropagation()}
       className="block w-full text-left rounded-md px-1.5 py-1 text-xs leading-tight border hover:brightness-95 transition-all truncate"
       style={{

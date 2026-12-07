@@ -8,7 +8,6 @@ import { Calendar, Clock, Loader2, BookOpen, XCircle, ExternalLink, AlertTriangl
 import { downloadICalFile } from "@/lib/icalGenerator";
 import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "react-router-dom";
-import { createPageUrl } from "@/utils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -58,7 +57,7 @@ function BookingRow({ booking, course, status, action, lowParticipantsMessage, s
               <span className="text-xs font-mono font-semibold px-1.5 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 shrink-0">K-{String(course.kurs_nr).padStart(3, '0')}</span>
             )}
             <Link
-              to={createPageUrl("CourseDetail") + `?id=${booking.course_id}`}
+              to={`/CourseDetail?id=${booking.course_id}`}
               className="font-semibold text-foreground hover:text-primary transition-colors"
             >
               {booking.course_title}
@@ -88,7 +87,7 @@ function BookingRow({ booking, course, status, action, lowParticipantsMessage, s
 }
 
 export default function MyBookings() {
-  const { cancellationHours } = useSettings();
+  const { cancellationHours, contactEmail } = useSettings();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { user } = useRequireAuth();
@@ -246,7 +245,7 @@ export default function MyBookings() {
                         <div className="flex gap-2 flex-wrap">
                           <Button
                             variant="outline"
-                            onClick={() => downloadICalFile(course)}
+                            onClick={() => downloadICalFile(course, contactEmail)}
                             title="Zu Kalender hinzufügen"
                             style={{ height: 34, borderRadius: 9 }}
                           >
@@ -341,7 +340,7 @@ export default function MyBookings() {
                       const course = courseMap[booking.course_id];
                       // Nur anbieten, wenn der Kurs noch buchbar ist (nicht abgesagt, nicht begonnen)
                       const action = isCourseBookable(course) && (
-                        <Link to={createPageUrl("CourseDetail") + `?id=${booking.course_id}`}>
+                        <Link to={`/CourseDetail?id=${booking.course_id}`}>
                           <Button
                             variant="outline"
                             className="text-primary border-primary/30 hover:bg-primary/10"
