@@ -1,9 +1,10 @@
 import React from "react";
 import { AlertTriangle } from "lucide-react";
-import { CANCELLATION_WINDOW_HOURS, isShortNoticeWindow } from "@/lib/courseUtils";
+import { isShortNoticeWindow } from "@/lib/courseUtils";
+import { useSettings } from "@/lib/useSettings";
 
 /**
- * Hinweisbalken für Kurse, die in weniger als 72 Stunden beginnen: Selbst
+ * Hinweisbalken für Kurse, die innerhalb der Stornofrist (Standard 72 h) beginnen: Selbst
  * abmelden geht dann nicht mehr, die Absage läuft direkt über die Tutor:in.
  *
  * Die Adresse der Tutor:in bekommen nur eingeloggte Nutzer:innen mitgeliefert
@@ -11,6 +12,7 @@ import { CANCELLATION_WINDOW_HOURS, isShortNoticeWindow } from "@/lib/courseUtil
  * ohne Link, es sei denn, `fallbackEmail` ist gesetzt.
  */
 export default function ShortNoticeBanner({ course, fallbackEmail, compact = false, className = "" }) {
+  const { cancellationHours: CANCELLATION_WINDOW_HOURS } = useSettings();
   if (!course || !isShortNoticeWindow(course)) return null;
 
   const tutorName = course.instructor || "der Tutor:in";

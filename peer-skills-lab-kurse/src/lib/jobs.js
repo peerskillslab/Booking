@@ -1,7 +1,5 @@
 import { formatCourseDate } from "@/lib/courseUtils";
 
-// Bewerbungen für alle internen Stellen gehen an diese Adresse
-export const JOBS_EMAIL = "jobs@peerskillslab.ch";
 
 // Heute in der Schweiz als "YYYY-MM-DD" (gleiche Regel wie der Server)
 export function todayZurich() {
@@ -12,6 +10,7 @@ export const isExpired = (job) => !!job.deadline && job.deadline < todayZurich()
 
 export const deadlineText = (job) => job.deadline ? `Bewerbung bis ${formatCourseDate(job.deadline)}` : "Laufende Bewerbung";
 
-export function applyHref(job) {
-  return `mailto:${JOBS_EMAIL}?subject=${encodeURIComponent(`Bewerbung: ${job.title}`)}`;
+// email: Bewerbungs-Adresse aus Admin → Einstellungen (useSettings().jobsEmail)
+export function applyHref(job, email) {
+  return `mailto:${email}?subject=${encodeURIComponent(`Bewerbung: ${job.title}`)}`;
 }

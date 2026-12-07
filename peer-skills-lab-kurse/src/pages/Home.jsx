@@ -9,7 +9,11 @@ import { getCategoryOklch } from "@/lib/categoryStyles";
 import { queryKeys } from "@/lib/queryKeys";
 import { isCoursePast } from "@/lib/courseUtils";
 
+import { useSiteContent } from '@/lib/siteContent';
+import { TEXTS_DEFAULTS } from '@/content/defaults';
+
 export default function Home() {
+  const texts = useSiteContent("texts", TEXTS_DEFAULTS);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
   const [selectedDate, setSelectedDate] = useState(null);
@@ -100,7 +104,7 @@ export default function Home() {
         <CourseCalendar courses={calendarCourses} selectedDate={selectedDate} onSelectDate={setSelectedDate} />
       ) : filteredCourses.length === 0 ? (
         <div style={{ textAlign: "center", padding: "48px 0", color: "var(--psl-text-3)" }}>
-          <p style={{ fontSize: 13 }}>Keine Kurse gefunden. Versuche es mit einer anderen Suche oder Kategorie.</p>
+          <p style={{ fontSize: 13 }}>{texts.noCoursesFound}</p>
         </div>
       ) : (
         <div className="psl-course-grid">

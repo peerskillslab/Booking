@@ -3,6 +3,7 @@ const { getPool } = require('../db/database');
 const { authenticate, requireAuth } = require('../middleware/authenticate');
 const { canReadBooking, canWriteBooking } = require('../middleware/authorize');
 const { newId, parseSort, buildWhere, buildUpdate, courseStart } = require('../utils');
+const { getSettings } = require('../siteSettings');
 
 const router = express.Router();
 router.use(authenticate);
@@ -219,12 +220,13 @@ router.patch('/:id', requireAuth, async (req, res) => {
     // dürfen ausschliesslich die Anwesenheit setzen, price_paid nur Admins.
     const isOwnBooking = booking.user_email === req.user.email;
 
-    // Stornofrist (nicht für Admins): gilt für jeden Wechsel weg von «confirmed».
+    // Stornofrist (nicht für Admins, Standard 72 h): gilt für jeden Wechsel weg von «confirmed».
     // `time` ist meist "10:00 - 12:00"; ohne lesbares Datum wird nicht gesperrt.
     if (!isAdmin && req.body.status !== undefined
         && booking.status === 'confirmed' && req.body.status !== 'confirmed') {
       const start = courseStart(booking.date, booking.time);
-      if (start && new Date() > new Date(start.getTime() - 72 * 60 * 60 * 1000)) {
+      const { cancellationHours } = await getSettings(); // einstellbar unter Admin → Einstellungen
+      if (start && new Date() > new Date(start.getTime() - cancellationHours * 60 * 60 * 1000)) {
         await client.query('ROLLBACK');
         return res.status(403).json({ error: 'cancellation_deadline_passed' });
       }
@@ -308,7 +310,7 @@ router.patch('/:id', requireAuth, async (req, res) => {
 
 // DELETE /api/entities/bookings/:id
 // Nur für Admins: Stornierung läuft für alle anderen über PATCH, das die
-// 72-Stunden-Frist prüft und die Buchung als Beleg erhält.
+// Stornofrist prüft und die Buchung als Beleg erhält.
 router.delete('/:id', requireAuth, async (req, res) => {
   try {
     if (req.user.role !== 'admin') return res.status(403).json({ error: 'forbidden' });

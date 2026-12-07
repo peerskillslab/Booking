@@ -91,7 +91,7 @@ export default function CourseCard({ course }) {
           </div>
         </div>
 
-        {/* Beginn in < 72 h: Abmeldung nur noch bei der Tutor:in */}
+        {/* Beginn innerhalb der Stornofrist: Abmeldung nur noch bei der Tutor:in */}
         <ShortNoticeBanner course={course} compact />
 
         {/* Footer: instructor + seats */}

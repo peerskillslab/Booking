@@ -20,7 +20,8 @@ import { useToast } from "@/components/ui/use-toast";
 import { useRequireAuth, canManageJobs } from "@/lib/useRequireAuth";
 import { queryKeys } from "@/lib/queryKeys";
 import { apiErrorMessage } from "@/lib/errorMessages";
-import { deadlineText, isExpired, JOBS_EMAIL } from "@/lib/jobs";
+import { deadlineText, isExpired } from "@/lib/jobs";
+import { useSettings } from "@/lib/useSettings";
 
 const EMPTY = { title: "", pensum: "", salary: "", deadline: "", description: "", status: "published" };
 
@@ -36,6 +37,7 @@ function StatusBadge({ job }) {
 // Stellenausschreibungen verwalten. Nur Admins mit dem Recht «Jobs».
 export default function AdminJobs() {
   const { user } = useRequireAuth(canManageJobs);
+  const { jobsEmail: JOBS_EMAIL } = useSettings();
   const allowed = !!user && canManageJobs(user);
   const { toast } = useToast();
   const queryClient = useQueryClient();

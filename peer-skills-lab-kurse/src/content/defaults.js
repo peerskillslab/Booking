@@ -357,3 +357,82 @@ export const ABOUT_DEFAULTS = {
   ],
   "contactNote": "Melde dich bei uns!"
 };
+
+// Rechtsseiten. Abschnitte: Überschrift und Text. Im Text trennt eine Leerzeile
+// Absätze, Zeilen mit «- » am Anfang werden zur Aufzählung.
+export const IMPRESSUM_DEFAULTS = {
+  title: "Impressum",
+  intro: "Angaben gemäss schweizerischem Recht",
+  sections: [
+    { heading: "", body: "Peer Skills Lab\nSimon Schneider\n3010 Bern\nSchweiz\n\nE-Mail: info@peerskillslab.ch" },
+    { heading: "Verantwortlich für den Inhalt", body: "Peer Skills Lab\nSimon Schneider" },
+    {
+      heading: "Haftungsausschluss",
+      body: "Die Inhalte dieser Webseite wurden mit grösstmöglicher Sorgfalt erstellt. Dennoch übernehmen wir keine Gewähr für die Richtigkeit, Vollständigkeit oder Aktualität der bereitgestellten Inhalte.\n\nHaftungsansprüche gegen den Betreiber wegen Schäden materieller oder immaterieller Art, welche aus dem Zugriff oder der Nutzung bzw. Nichtnutzung der veröffentlichten Informationen entstanden sind, werden ausgeschlossen, soweit gesetzlich zulässig.",
+    },
+    {
+      heading: "Urheberrechte",
+      body: "Die Inhalte und Werke auf dieser Webseite unterliegen dem schweizerischen Urheberrecht. Jegliche Vervielfältigung, Bearbeitung oder Verbreitung ausserhalb der gesetzlichen Grenzen bedarf der vorherigen schriftlichen Zustimmung des jeweiligen Rechteinhabers.",
+    },
+    { heading: "Hosting", body: "Diese Webseite wird bei Microsoft Azure gehostet." },
+    {
+      heading: "Kontakt",
+      body: "Bei Fragen zu dieser Webseite oder den angebotenen Kursen kontaktieren Sie uns bitte per E-Mail unter:\n\ninfo@peerskillslab.ch",
+    },
+  ],
+  footnote: "",
+};
+
+export const DATENSCHUTZ_DEFAULTS = {
+  title: "Datenschutzerklärung",
+  intro: "",
+  sections: [
+    {
+      heading: "1. Allgemeine Hinweise",
+      body: "Der Schutz Ihrer persönlichen Daten ist uns ein wichtiges Anliegen. In dieser Datenschutzerklärung informieren wir Sie darüber, welche personenbezogenen Daten beim Besuch dieser Webseite erhoben und wie diese verwendet werden.\n\nDiese Webseite richtet sich an Nutzerinnen und Nutzer in der Schweiz und unterliegt dem schweizerischen Datenschutzgesetz (DSG).",
+    },
+    { heading: "2. Verantwortliche Stelle", body: "Peer Skills Lab\n3010 Bern\nSchweiz\n\nE-Mail: info@peerskillslab.ch" },
+    {
+      heading: "3. Erhebung und Verarbeitung personenbezogener Daten",
+      body: "Beim Besuch dieser Webseite können personenbezogene Daten erhoben werden. Personenbezogene Daten sind Informationen, mit denen eine Person identifiziert werden kann.\n\nDies betrifft insbesondere Daten, die Sie uns freiwillig über das Buchungssystem für Kurse mitteilen, beispielsweise:\n\n- Vorname und Nachname\n- E-Mail-Adresse\n- Studienbezogene Angaben\n- Buchungsinformationen\n\nDie Daten werden ausschliesslich zur Organisation und Durchführung der angebotenen Kurse verwendet.",
+    },
+    {
+      heading: "4. Buchungssystem",
+      body: "Für die Anmeldung zu Kursen werden die von Ihnen eingegebenen Daten verarbeitet, um:\n\n- Kursbuchungen zu verwalten\n- Teilnehmerlisten zu führen\n- organisatorische Informationen zu versenden\n\nDie Nutzung der Kurse ist für Studierende kostenlos.\n\nIhre Daten werden nicht an Dritte verkauft oder zu Werbezwecken verwendet.",
+    },
+    {
+      heading: "5. Hosting",
+      body: "Diese Webseite wird bei Microsoft Azure (Rechenzentrum in Schweden) gehostet. Beim Besuch der Webseite werden durch den Hostinganbieter automatisch technische Informationen in sogenannten Server-Logfiles gespeichert. Dazu gehören beispielsweise:\n\n- IP-Adresse\n- Datum und Uhrzeit des Zugriffs\n- verwendeter Browser\n- Betriebssystem\n- aufgerufene Seiten\n\nDiese Daten dienen der technischen Sicherheit und dem stabilen Betrieb der Webseite.",
+    },
+    {
+      heading: "6. Cookies",
+      body: "Diese Webseite verwendet nur technisch notwendige Cookies, soweit dies für den Betrieb der Seite erforderlich ist.\n\nEs werden keine Analyse-, Tracking- oder Marketing-Cookies eingesetzt.",
+    },
+    {
+      heading: "7. Weitergabe von Daten",
+      body: "Personenbezogene Daten werden grundsätzlich nicht an Dritte weitergegeben, ausser wenn dies gesetzlich vorgeschrieben ist oder zur Durchführung der angebotenen Leistungen notwendig ist.",
+    },
+    {
+      heading: "8. Datensicherheit",
+      body: "Wir treffen angemessene technische und organisatorische Sicherheitsmassnahmen, um Ihre personenbezogenen Daten vor Verlust, Missbrauch oder unberechtigtem Zugriff zu schützen.",
+    },
+    {
+      heading: "9. Rechte der betroffenen Personen",
+      body: "Nach dem schweizerischen Datenschutzgesetz haben Sie das Recht:\n\n- Auskunft über gespeicherte personenbezogene Daten zu erhalten\n- die Berichtigung unrichtiger Daten zu verlangen\n- die Löschung Ihrer Daten zu verlangen, sofern keine gesetzliche Aufbewahrungspflicht besteht\n\nAnfragen hierzu können an die oben genannte Kontaktadresse gerichtet werden.",
+    },
+    {
+      heading: "10. Änderungen",
+      body: "Wir behalten uns vor, diese Datenschutzerklärung jederzeit anzupassen, damit sie den aktuellen rechtlichen Anforderungen entspricht oder Änderungen unserer Leistungen berücksichtigt.",
+    },
+  ],
+  footnote: "Stand: August 2026",
+};
+
+// Kleine Texte an verschiedenen Stellen der Webseite
+export const TEXTS_DEFAULTS = {
+  loginSubtitle: "Peer-to-Peer Clinical Skills Training",
+  noCoursesFound: "Keine Kurse gefunden. Versuche es mit einer anderen Suche oder Kategorie.",
+  noJobs: "Zurzeit keine offenen Stellen.",
+  jobsIntro: "Interne Stellen im Peer Skills Lab.",
+  footerName: "Peer Skills Lab",
+};

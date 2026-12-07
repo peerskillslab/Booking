@@ -1,13 +1,14 @@
 const { getPool } = require('./db/database');
 const { sendMail } = require('./emailService');
 const { courseStart } = require('./utils');
+const { getSettings, getEmailTemplates, fillTemplate, dropEmptyLines } = require('./siteSettings');
 
-// Erinnerungsmails 24 h vor jedem Kurstermin. Läuft im Server selbst
+// Erinnerungsmails vor jedem Kurstermin (Standard 24 h, an/aus und Stunden
+// unter Admin → Einstellungen, Text unter Admin → Mails). Läuft im Server selbst
 // (es gibt genau eine Instanz). Die Tabelle email_reminders merkt sich,
 // was schon verschickt wurde, damit keine Mail doppelt rausgeht.
 
 const INTERVAL_MS = 15 * 60 * 1000;
-const WINDOW_MS = 24 * 60 * 60 * 1000;
 // Termin-Beginn als ms (Schweizer Zeit), oder null
 function sessionStart(date, time) {
   const d = courseStart(date, time);
@@ -30,30 +31,32 @@ function formatDate(iso) {
   return m ? `${m[3]}.${m[2]}.${m[1]}` : iso;
 }
 
-function reminderText(b, session, appBaseUrl) {
-  const lines = [
-    `Hallo${b.user_name ? ' ' + b.user_name : ''},`,
-    '',
-    'kurze Erinnerung an deinen Kurs:',
-    '',
-    `Kurs:  ${b.course_title}`,
-    `Datum: ${formatDate(session.date)}`,
-  ];
-  if (session.time) lines.push(`Zeit:  ${session.time}`);
-  if (b.location) lines.push(`Ort:   ${b.location}`);
-  if (b.instructor) lines.push(`Tutor:in: ${b.instructor}`);
-  lines.push('');
-  if (b.instructor_email) {
-    lines.push(`Falls du nicht kommen kannst, melde dich bitte bei ${b.instructor_email}.`);
-  } else {
-    lines.push('Falls du nicht kommen kannst, melde dich bitte bei deiner Tutor:in.');
-  }
-  if (appBaseUrl) lines.push('', `Deine Buchungen: ${appBaseUrl.replace(/\/$/, '')}/MyBookings`);
-  lines.push('', 'Bis bald!', 'PeerSkills Lab');
-  return lines.join('\n');
+// Werte für die Platzhalter der Erinnerungsvorlage (Admin → Mails)
+function reminderValues(b, session, appBaseUrl) {
+  return {
+    Name: b.user_name || '',
+    Kurs: b.course_title,
+    Datum: formatDate(session.date),
+    Zeit: session.time || '',
+    Ort: b.location || '',
+    'Tutor:in': b.instructor || '',
+    Kontakt: b.instructor_email || 'deiner Tutor:in',
+    Link: appBaseUrl ? `${appBaseUrl.replace(/\/$/, '')}/MyBookings` : '',
+  };
+}
+
+function reminderMail(templates, b, session, appBaseUrl) {
+  const values = reminderValues(b, session, appBaseUrl);
+  const text = fillTemplate(dropEmptyLines(templates.reminderBody, values), values)
+    .replace(/ +,/g, ','); // «Hallo ,» ohne Namen → «Hallo,»
+  return { subject: fillTemplate(templates.reminderSubject, values), text };
 }
 
 async function runReminders({ now = Date.now(), send = sendMail } = {}) {
+  const settings = await getSettings();
+  if (!settings.reminderEnabled) return 0;
+  const WINDOW_MS = settings.reminderHours * 60 * 60 * 1000;
+  const templates = await getEmailTemplates();
   const pool = getPool();
   const { rows } = await pool.query(`
     SELECT b.id, b.user_email, b.user_name, b.created_date, b.course_title,
@@ -68,7 +71,7 @@ async function runReminders({ now = Date.now(), send = sendMail } = {}) {
     for (const session of sessionsOf(b)) {
       const start = sessionStart(session.date, session.time);
       if (start === null || start <= now || start - now > WINDOW_MS) continue;
-      // Wer erst innerhalb der 24 h gebucht hat, braucht keine Erinnerung
+      // Wer erst innerhalb dieser Frist gebucht hat, braucht keine Erinnerung
       if (bookedAt > start - WINDOW_MS) continue;
       const claim = await pool.query(
         `INSERT INTO email_reminders (booking_id, session_date) VALUES ($1, $2)
@@ -77,11 +80,7 @@ async function runReminders({ now = Date.now(), send = sendMail } = {}) {
       );
       if (claim.rowCount === 0) continue;
       try {
-        await send({
-          to: b.user_email,
-          subject: `Erinnerung: ${b.course_title} am ${formatDate(session.date)} – PeerSkills Lab`,
-          text: reminderText(b, session, appBaseUrl),
-        });
+        await send({ to: b.user_email, ...reminderMail(templates, b, session, appBaseUrl) });
         sent++;
       } catch (err) {
         console.error('Erinnerung fehlgeschlagen:', err.message);

@@ -50,14 +50,9 @@ function navGroups(user) {
       items: [
         { label: "Meine Kurse",       path: "/MeineKurse",     icon: "bookmark" },
         { label: "Kurs ausschreiben", path: "/TutorDashboard", icon: "pencil" },
-        ...(user?.role === "admin" ? [
-          { label: "Kurse verwalten", path: "/AdminCourses",   icon: "gear" },
-          { label: "Nutzer:innen",    path: "/AdminUsers",     icon: "users" },
-          { label: "Kategorien",      path: "/AdminCategories", icon: "tag" },
-          { label: "Statistiken",     path: "/AdminStats",     icon: "chart" },
-          ...(user?.can_edit_content ? [{ label: "Inhalte", path: "/AdminContent", icon: "pencil" }] : []),
-          ...(user?.can_manage_jobs ? [{ label: "Jobs verwalten", path: "/AdminJobs", icon: "briefcase" }] : []),
-        ] : []),
+        // Alle Admin-Funktionen liegen hinter einem Knopf (Übersicht unter /Admin).
+        // Er bleibt auf allen Seiten /Admin… markiert.
+        ...(user?.role === "admin" ? [{ label: "Admin", path: "/Admin", icon: "gear" }] : []),
       ],
     }] : []),
   ];
@@ -73,13 +68,17 @@ const PAGE_TITLES = {
   TutorDashboard: "Kurs ausschreiben",
   AdminUsers: "Nutzer:innen",
   AdminStats: "Statistiken",
-  AdminContent: "Inhalte",
+  AdminContent: "Inhalte & Einstellungen",
   AdminCategories: "Kategorien",
   MyProfile: "Profil",
   Jobs: "Offene Stellen",
   JobDetail: "Offene Stellen",
   AdminJobs: "Jobs verwalten",
+  Admin: "Admin",
 };
+
+// Unterseiten des Admin-Bereichs: Die Titelleiste zeigt «Admin › Titel» mit Link zurück.
+const ADMIN_PAGES = new Set(["AdminCourses", "AdminUsers", "AdminCategories", "AdminStats", "AdminContent", "AdminJobs"]);
 
 // ── Layout ────────────────────────────────────────────────────────────────────
 export default function Layout({ children, currentPageName }) {
@@ -156,6 +155,12 @@ export default function Layout({ children, currentPageName }) {
         {/* Toolbar */}
         <div className="psl-toolbar">
           <span className="psl-tb-title">
+            {ADMIN_PAGES.has(currentPageName) && (
+              <>
+                <Link to="/Admin" style={{ color: "var(--psl-text-2)", textDecoration: "none" }}>Admin</Link>
+                <span style={{ color: "var(--psl-text-3)", margin: "0 6px" }}>›</span>
+              </>
+            )}
             {PAGE_TITLES[currentPageName] || currentPageName || "Peer Skills Lab"}
           </span>
           <span className="psl-tb-spacer" />

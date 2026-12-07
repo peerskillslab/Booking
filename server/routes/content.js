@@ -1,13 +1,15 @@
 const express = require('express');
 const { getPool } = require('../db/database');
 const { authenticate } = require('../middleware/authenticate');
+const siteSettings = require('../siteSettings');
 
 const router = express.Router();
 router.use(authenticate);
 
 // Nur diese Seiten sind bearbeitbar. Neue Seite = hier und im Frontend
 // (src/content/defaults.js) eintragen.
-const ALLOWED_KEYS = ['tutorwerden', 'faq', 'about'];
+// settings und emails nutzt auch der Server (siteSettings.js), ihre Standards stehen dort.
+const ALLOWED_KEYS = ['tutorwerden', 'faq', 'about', 'impressum', 'datenschutz', 'texts', ...siteSettings.SERVER_KEYS];
 
 const MAX_STRING = 5000;
 const MAX_DEPTH = 5;
@@ -53,8 +55,10 @@ router.get('/:key', checkKey, async (req, res) => {
       'SELECT key, value, updated_by, updated_date FROM site_content WHERE key = $1',
       [req.params.key]
     );
-    const row = result.rows[0];
-    res.json(row || { key: req.params.key, value: null, updated_by: null, updated_date: null });
+    const row = result.rows[0] || { key: req.params.key, value: null, updated_by: null, updated_date: null };
+    // Für Server-Einstellungen die Standards mitliefern, damit sie nur an einer Stelle stehen
+    const defaults = siteSettings.DEFAULTS[req.params.key];
+    res.json(defaults ? { ...row, defaults } : row);
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Database error' });
@@ -75,6 +79,7 @@ router.put('/:key', checkKey, requireContentEditor, async (req, res) => {
         SET value = EXCLUDED.value, updated_by = EXCLUDED.updated_by, updated_date = EXCLUDED.updated_date
       RETURNING key, value, updated_by, updated_date
     `, [req.params.key, JSON.stringify(value), req.user.email, new Date().toISOString()]);
+    siteSettings.clearCache(req.params.key);
     res.json(result.rows[0]);
   } catch (err) {
     console.error(err);
@@ -86,6 +91,7 @@ router.put('/:key', checkKey, requireContentEditor, async (req, res) => {
 router.delete('/:key', checkKey, requireContentEditor, async (req, res) => {
   try {
     await getPool().query('DELETE FROM site_content WHERE key = $1', [req.params.key]);
+    siteSettings.clearCache(req.params.key);
     res.json({ ok: true });
   } catch (err) {
     console.error(err);

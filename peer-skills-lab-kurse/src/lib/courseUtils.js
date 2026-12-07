@@ -6,8 +6,15 @@
 import { format, isValid } from "date-fns";
 import { de } from "date-fns/locale";
 
-/** Stornofrist in Stunden — die Zahl steht auch im Hinweistext in MyBookings. */
-export const CANCELLATION_WINDOW_HOURS = 72;
+/**
+ * Stornofrist in Stunden. Einstellbar unter Admin → Einstellungen; SettingsSync
+ * (lib/useSettings.js) setzt den Wert, sobald die Einstellungen geladen sind.
+ * Texte, die die Zahl anzeigen, lesen sie über useSettings().
+ */
+let cancellationWindowHours = 72;
+export function setCancellationHours(hours) {
+  if (Number.isFinite(hours) && hours >= 0) cancellationWindowHours = hours;
+}
 
 /** Ab wie vielen Anmeldungen ein Kurs als "findet statt" gilt. */
 export const MIN_PARTICIPANTS_THRESHOLD = 3;
@@ -50,7 +57,7 @@ export function getCourseStartDateTime(course) {
 /**
  * May the booking still be cancelled by the student?
  *
- * Allowed up to CANCELLATION_WINDOW_HOURS *before* the course starts — mirrors
+ * Allowed up to the cancellation window *before* the course starts — mirrors
  * the server check in routes/bookings.js. (This used to be inverted: it only
  * returned true inside the final 72 hours, so the cancel button was disabled
  * exactly when cancelling was permitted.)
@@ -60,22 +67,22 @@ export function isCancellationWindowOpen(course) {
   if (!start) return false;
 
   const hoursUntilStart = (start - new Date()) / (1000 * 60 * 60);
-  return hoursUntilStart >= CANCELLATION_WINDOW_HOURS;
+  return hoursUntilStart >= cancellationWindowHours;
 }
 
 /**
  * Is the course close enough that students can no longer cancel themselves?
  *
  * True while the course has not started yet and less than
- * CANCELLATION_WINDOW_HOURS remain. Counterpart of isCancellationWindowOpen
- * (exactly 72 h before the start still counts as open there).
+ * hours of the cancellation window remain. Counterpart of isCancellationWindowOpen
+ * (exactly at the deadline still counts as open there).
  */
 export function isShortNoticeWindow(course) {
   const start = getCourseStartDateTime(course);
   if (!start) return false;
 
   const hoursUntilStart = (start - new Date()) / (1000 * 60 * 60);
-  return hoursUntilStart > 0 && hoursUntilStart < CANCELLATION_WINDOW_HOURS;
+  return hoursUntilStart > 0 && hoursUntilStart < cancellationWindowHours;
 }
 
 /**

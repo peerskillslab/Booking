@@ -6,7 +6,7 @@ const MESSAGES = {
   course_not_bookable: "Dieser Kurs ist abgesagt oder hat bereits begonnen.",
   course_not_found: "Dieser Kurs existiert nicht mehr.",
   already_booked: "Du hast diesen Kurs bereits gebucht.",
-  cancellation_deadline_passed: "Die Stornofrist (72 Stunden vor Kursbeginn) ist abgelaufen. Melde dich bitte direkt bei der Tutor:in ab.",
+  cancellation_deadline_passed: "Die Stornofrist ist abgelaufen. Melde dich bitte direkt bei der Tutor:in ab.",
   course_has_bookings: "Der Kurs hat noch Anmeldungen und kann deshalb nicht gelöscht werden.",
   max_below_participants: "Die maximale Teilnehmendenzahl darf nicht kleiner sein als die bereits angemeldeten Personen.",
   invalid_status: "Ungültiger Status.",

@@ -7,7 +7,11 @@ import Logo from '@/components/Logo';
 import { useTheme } from '@/lib/useTheme';
 import { inputStyle, linkBtnStyle, authErrorMessage } from '@/lib/authFormStyles';
 
+import { useSiteContent } from '@/lib/siteContent';
+import { TEXTS_DEFAULTS } from '@/content/defaults';
+
 export default function Login() {
+  const texts = useSiteContent("texts", TEXTS_DEFAULTS);
   const { loginSuccess } = useAuth();
   const navigate = useNavigate();
   // Setzt data-theme und .dark — dieselbe Quelle wie in beiden Layouts.
@@ -72,7 +76,7 @@ export default function Login() {
           Peer Skills Lab
         </h1>
         <p style={{ fontSize: 13, color: 'var(--psl-text-2, #5f5f63)', margin: '5px 0 24px' }}>
-          {mode === 'login' ? 'Peer-to-Peer Clinical Skills Training' : 'Konto erstellen'}
+          {mode === 'login' ? texts.loginSubtitle : 'Konto erstellen'}
         </p>
         {/^\/(Jobs|JobDetail)/.test(sessionStorage.getItem('returnUrl') || '') && (
           <p style={{ fontSize: 13, color: 'var(--psl-brand)', fontWeight: 600, margin: '-12px 0 20px' }}>

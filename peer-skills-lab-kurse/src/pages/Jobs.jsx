@@ -6,11 +6,16 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Briefcase, Loader2, ChevronRight, Clock, Wallet, CalendarDays } from "lucide-react";
 import { useRequireAuth } from "@/lib/useRequireAuth";
 import { queryKeys } from "@/lib/queryKeys";
-import { deadlineText, JOBS_EMAIL } from "@/lib/jobs";
+import { deadlineText } from "@/lib/jobs";
+import { useSettings } from "@/lib/useSettings";
+import { useSiteContent } from "@/lib/siteContent";
+import { TEXTS_DEFAULTS } from "@/content/defaults";
 
 // Offene Stellen im Peer Skills Lab. Nur mit Login sichtbar.
 export default function Jobs() {
   const { user } = useRequireAuth();
+  const { jobsEmail: JOBS_EMAIL } = useSettings();
+  const texts = useSiteContent("texts", TEXTS_DEFAULTS);
 
   const { data: jobs = [], isLoading } = useQuery({
     queryKey: queryKeys.jobs(),
@@ -26,7 +31,7 @@ export default function Jobs() {
         </div>
         <div>
           <h1 className="text-3xl font-bold text-foreground">Offene Stellen</h1>
-          <p className="text-muted-foreground mt-0.5">Interne Stellen im Peer Skills Lab.</p>
+          <p className="text-muted-foreground mt-0.5">{texts.jobsIntro}</p>
         </div>
       </div>
 
@@ -35,7 +40,7 @@ export default function Jobs() {
       ) : jobs.length === 0 ? (
         <Card className="border-border/60">
           <CardContent className="p-8 text-center text-muted-foreground">
-            Zurzeit keine offenen Stellen. Fragen? Schreib an{" "}
+            {texts.noJobs} Fragen? Schreib an{" "}
             <a href={`mailto:${JOBS_EMAIL}`} className="text-primary underline">{JOBS_EMAIL}</a>.
           </CardContent>
         </Card>

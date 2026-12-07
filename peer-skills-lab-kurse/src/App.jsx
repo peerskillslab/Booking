@@ -16,6 +16,7 @@ const AdminCategories = lazy(() => import('./pages/AdminCategories'));
 const Jobs = lazy(() => import('./pages/Jobs'));
 const JobDetail = lazy(() => import('./pages/JobDetail'));
 const AdminJobs = lazy(() => import('./pages/AdminJobs'));
+const Admin = lazy(() => import('./pages/Admin'));
 const AboutUs = lazy(() => import('./pages/AboutUs'));
 
 // Regular imports for frequently used pages
@@ -36,6 +37,7 @@ import Layout from './Layout.jsx';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { useInactivityLogout } from '@/lib/useInactivityLogout';
 import PublicLayout from './PublicLayout';
+import { SettingsSync } from '@/lib/useSettings';
 import ErrorBoundary from '@/components/ErrorBoundary';
 
 // Page loader component
@@ -125,6 +127,7 @@ const AuthenticatedApp = () => {
         <Route path="/Jobs" element={page('Jobs', Jobs, { lazy: true })} />
         <Route path="/JobDetail" element={page('JobDetail', JobDetail, { lazy: true })} />
         <Route path="/AdminJobs" element={page('AdminJobs', AdminJobs, { lazy: true })} />
+        <Route path="/Admin" element={page('Admin', Admin, { lazy: true })} />
         <Route path="*" element={<PageNotFound />} />
       </Routes>
     </AnimatePresence>
@@ -136,6 +139,7 @@ function App() {
     <ErrorBoundary>
       <AuthProvider>
         <QueryClientProvider client={queryClientInstance}>
+          <SettingsSync />
           <Router>
             <Routes>
               {/* Public routes — accessible without login */}

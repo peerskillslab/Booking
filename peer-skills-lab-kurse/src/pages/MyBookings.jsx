@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   isCancellationWindowOpen, isShortNoticeWindow, isCoursePast, isCourseBookable, formatCourseDate,
-  MIN_PARTICIPANTS_THRESHOLD, CANCELLATION_WINDOW_HOURS,
+  MIN_PARTICIPANTS_THRESHOLD,
 } from "@/lib/courseUtils";
 import { invalidateOnBookingCancel } from "@/lib/invalidationStrategy";
 import { useRequireAuth } from "@/lib/useRequireAuth";
@@ -30,10 +30,11 @@ import { queryKeys } from "@/lib/queryKeys";
 import { useToast } from "@/components/ui/use-toast";
 import ShortNoticeBanner from "@/components/courses/ShortNoticeBanner";
 import { StatusBadge } from "@/components/courses/CategoryBadge";
-import { CONTACT_EMAIL } from "@/lib/contact";
+import { useSettings } from "@/lib/useSettings";
 import { apiErrorMessage } from "@/lib/errorMessages";
 
 function BookingRow({ booking, course, status, action, lowParticipantsMessage, shortNoticeCourse, courseCancelled }) {
+  const { contactEmail } = useSettings();
   return (
     <Card className={courseCancelled ? "border-destructive/40" : lowParticipantsMessage ? "border-amber-300" : "border-border/60"}>
       {courseCancelled && (
@@ -48,8 +49,8 @@ function BookingRow({ booking, course, status, action, lowParticipantsMessage, s
           <span>{lowParticipantsMessage}</span>
         </div>
       )}
-      {/* Volle Breite über dem Inhalt: Kurs beginnt in < 72 h, Absage nur noch bei der Tutor:in */}
-      <ShortNoticeBanner course={shortNoticeCourse} fallbackEmail={CONTACT_EMAIL} className="mx-5 mt-4" />
+      {/* Volle Breite über dem Inhalt: Kurs beginnt innerhalb der Stornofrist, Absage nur noch bei der Tutor:in */}
+      <ShortNoticeBanner course={shortNoticeCourse} fallbackEmail={contactEmail} className="mx-5 mt-4" />
       <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -87,6 +88,7 @@ function BookingRow({ booking, course, status, action, lowParticipantsMessage, s
 }
 
 export default function MyBookings() {
+  const { cancellationHours } = useSettings();
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { user } = useRequireAuth();
@@ -127,7 +129,7 @@ export default function MyBookings() {
       toast({
         title: "Stornierung fehlgeschlagen",
         description: err?.message === "cancellation_deadline_passed"
-          ? `Die Frist von ${CANCELLATION_WINDOW_HOURS}h vor Kursbeginn ist abgelaufen.`
+          ? `Die Frist von ${cancellationHours} h vor Kursbeginn ist abgelaufen.`
           : apiErrorMessage(err),
         variant: "destructive",
         duration: 5000,
@@ -220,7 +222,7 @@ export default function MyBookings() {
                       const course = courseMap[booking.course_id];
                       const courseCancelled = course?.status === "cancelled";
                       const canCancel = isCancellationWindowOpen(course);
-                      // In den letzten 72 h erklärt der Balken, dass die Abmeldung über
+                      // Innerhalb der Stornofrist erklärt der Balken, dass die Abmeldung über
                       // die Tutor:in läuft; ein ausgegrauter Knopf wäre doppelt.
                       const shortNotice = isShortNoticeWindow(course);
                       // instructor_email wandert bei einem Tutorwechsel mit;

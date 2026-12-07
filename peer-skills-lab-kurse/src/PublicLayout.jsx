@@ -3,10 +3,15 @@ import { Link } from "react-router-dom";
 import Logo from "@/components/Logo";
 import { useTheme } from "@/lib/useTheme";
 import { useAuth } from "@/lib/AuthContext";
+import { useSiteContent } from "@/lib/siteContent";
+import { useSettings } from "@/lib/useSettings";
+import { TEXTS_DEFAULTS } from "@/content/defaults";
 
 export default function PublicLayout({ children }) {
   const [theme, toggleTheme] = useTheme();
   const { user } = useAuth();
+  const texts = useSiteContent("texts", TEXTS_DEFAULTS);
+  const { contactEmail } = useSettings();
 
   return (
     <div style={{ minHeight: "100vh", background: "var(--psl-content-bg)", fontFamily: "var(--psl-font)" }}>
@@ -144,7 +149,11 @@ export default function PublicLayout({ children }) {
         justifyContent: "space-between", gap: 12,
         fontSize: 12.5, color: "var(--psl-text-3)",
       }}>
-        <span>© {new Date().getFullYear()} Peer Skills Lab</span>
+        <span>
+          © {new Date().getFullYear()} {texts.footerName}
+          {" · "}
+          <a href={`mailto:${contactEmail}`} style={{ color: "inherit" }}>{contactEmail}</a>
+        </span>
         <nav style={{ display: "flex", gap: 20 }}>
           <Link to="/FAQ" style={{ color: "inherit", textDecoration: "none" }}>FAQ</Link>
           <Link to="/Datenschutz" style={{ color: "inherit", textDecoration: "none" }}>Datenschutz</Link>

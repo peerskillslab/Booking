@@ -16,13 +16,15 @@ import ContentPreview from "@/components/admin/ContentPreview";
 import { useToast } from "@/components/ui/use-toast";
 import { useRequireAuth, canEditContent } from "@/lib/useRequireAuth";
 import { siteContentKey, mergeContent } from "@/lib/siteContent";
-import { TUTOR_WERDEN_DEFAULTS, FAQ_DEFAULTS, ABOUT_DEFAULTS } from "@/content/defaults";
+import { TUTOR_WERDEN_DEFAULTS, FAQ_DEFAULTS, ABOUT_DEFAULTS, IMPRESSUM_DEFAULTS, DATENSCHUTZ_DEFAULTS, TEXTS_DEFAULTS } from "@/content/defaults";
+import { Checkbox } from "@/components/ui/checkbox";
 
 // Beschreibt, welche Felder pro Seite bearbeitbar sind. Die Struktur muss zu
 // src/content/defaults.js passen; der Server prüft nur Typ und Länge.
 const PAGES = [
   {
     key: "about",
+    group: "Seiten",
     label: "Startseite (Über uns)",
     path: "/AboutUs",
     defaults: ABOUT_DEFAULTS,
@@ -119,6 +121,7 @@ const PAGES = [
   },
   {
     key: "tutorwerden",
+    group: "Seiten",
     label: "Tutor:in werden",
     path: "/TutorWerden",
     defaults: TUTOR_WERDEN_DEFAULTS,
@@ -152,6 +155,7 @@ const PAGES = [
   },
   {
     key: "faq",
+    group: "Seiten",
     label: "FAQ",
     path: "/FAQ",
     defaults: FAQ_DEFAULTS,
@@ -172,6 +176,113 @@ const PAGES = [
           },
         ],
       },
+    ],
+  },
+  {
+    key: "impressum",
+    group: "Seiten",
+    label: "Impressum",
+    path: "/Impressum",
+    defaults: IMPRESSUM_DEFAULTS,
+    fields: [
+      { type: "heading", label: "Kopf", anchor: "top" },
+      { key: "title", label: "Titel" },
+      { key: "intro", label: "Einleitung (klein unter dem Titel)", multiline: true },
+      { type: "heading", label: "Abschnitte" },
+      {
+        key: "sections", label: "Abschnitte", type: "list", itemLabel: "Abschnitt",
+        hint: "Im Text trennt eine Leerzeile Absätze. Zeilen, die mit «- » beginnen, werden zur Aufzählung.",
+        fields: [
+          { key: "heading", label: "Überschrift" },
+          { key: "body", label: "Text", multiline: true },
+        ],
+      },
+      { type: "heading", label: "Fusszeile" },
+      { key: "footnote", label: "Zeile am Schluss (z. B. «Stand: August 2026»)" },
+    ],
+  },
+  {
+    key: "datenschutz",
+    group: "Seiten",
+    label: "Datenschutz",
+    path: "/Datenschutz",
+    defaults: DATENSCHUTZ_DEFAULTS,
+    fields: [
+      { type: "heading", label: "Kopf", anchor: "top" },
+      { key: "title", label: "Titel" },
+      { key: "intro", label: "Einleitung (klein unter dem Titel)", multiline: true },
+      { type: "heading", label: "Abschnitte" },
+      {
+        key: "sections", label: "Abschnitte", type: "list", itemLabel: "Abschnitt",
+        hint: "Im Text trennt eine Leerzeile Absätze. Zeilen, die mit «- » beginnen, werden zur Aufzählung.",
+        fields: [
+          { key: "heading", label: "Überschrift" },
+          { key: "body", label: "Text", multiline: true },
+        ],
+      },
+      { type: "heading", label: "Fusszeile" },
+      { key: "footnote", label: "Zeile am Schluss (z. B. «Stand: August 2026»)" },
+    ],
+  },
+  {
+    key: "texts",
+    group: "Texte & Mails",
+    label: "Kleine Texte",
+    defaults: TEXTS_DEFAULTS,
+    fields: [
+      { type: "heading", label: "Anmeldung" },
+      { key: "loginSubtitle", label: "Untertitel auf der Login-Seite" },
+      { type: "heading", label: "Kurse" },
+      { key: "noCoursesFound", label: "Hinweis, wenn die Suche keine Kurse findet" },
+      { type: "heading", label: "Offene Stellen" },
+      { key: "jobsIntro", label: "Untertitel der Seite «Offene Stellen»" },
+      { key: "noJobs", label: "Hinweis, wenn keine Stelle offen ist" },
+      { type: "heading", label: "Fusszeile" },
+      { key: "footerName", label: "Name nach dem ©", hint: "Daneben steht automatisch die Kontakt-Mail aus den Einstellungen." },
+    ],
+  },
+  {
+    key: "emails",
+    group: "Texte & Mails",
+    label: "Mails",
+    // Standardtexte liefert der Server (server/siteSettings.js)
+    serverDefaults: true,
+    fields: [
+      { type: "heading", label: "Erinnerung vor dem Kurs" },
+      { key: "reminderSubject", label: "Betreff" },
+      {
+        key: "reminderBody", label: "Text", multiline: true, rows: 14,
+        hint: "Platzhalter: {Name} {Kurs} {Datum} {Zeit} {Ort} {Tutor:in} {Kontakt} (Mail der Tutor:in) {Link} (zu «Meine Buchungen»). Zeilen wie «Ort: {Ort}» fallen weg, wenn der Wert fehlt.",
+      },
+      { type: "heading", label: "Passwort zurücksetzen" },
+      { key: "resetSubject", label: "Betreff" },
+      {
+        key: "resetBody", label: "Text", multiline: true, rows: 12,
+        hint: "Platzhalter: {Link} (Link zum neuen Passwort, muss im Text stehen).",
+        warn: (v) => (v && !v.includes("{Link}") ? "{Link} fehlt. Der Link wird sonst unten angehängt." : ""),
+      },
+    ],
+  },
+  {
+    key: "settings",
+    group: "Einstellungen",
+    label: "Einstellungen",
+    serverDefaults: true,
+    fields: [
+      { type: "heading", label: "Buchungen" },
+      {
+        key: "cancellationHours", label: "Stornofrist in Stunden", type: "number", min: 0, max: 336,
+        hint: "Bis so viele Stunden vor Kursbeginn können sich Teilnehmende selbst abmelden. Danach nur noch bei der Tutor:in.",
+      },
+      { type: "heading", label: "Erinnerungsmail" },
+      { key: "reminderEnabled", label: "Erinnerungsmails verschicken", type: "toggle" },
+      {
+        key: "reminderHours", label: "Wie viele Stunden vor dem Kurs", type: "number", min: 1, max: 168,
+        hint: "Wer später bucht, bekommt keine Erinnerung.",
+      },
+      { type: "heading", label: "Kontaktadressen" },
+      { key: "contactEmail", label: "Kontakt-Mail", hint: "Erscheint in der Fusszeile, in Kontaktkästen und als Ausweichadresse für Abmeldungen." },
+      { key: "jobsEmail", label: "Bewerbungs-Mail", hint: "Empfängt die Bewerbungen auf offene Stellen." },
     ],
   },
 ];
@@ -360,7 +471,19 @@ function Field({ field, value, onChange, depth }) {
     );
   }
 
+  // An/Aus: gespeichert als «ja» bzw. «nein» (der Editor speichert nur Texte)
+  if (field.type === "toggle") {
+    return (
+      <label className="flex items-center gap-2 text-sm font-medium text-foreground cursor-pointer">
+        <Checkbox checked={!/^(nein|aus|false|0)$/i.test(String(value ?? "").trim())}
+          onCheckedChange={(v) => onChange(v === true ? "ja" : "nein")} />
+        {field.label}
+      </label>
+    );
+  }
+
   const Control = field.multiline ? Textarea : Input;
+  const warning = field.warn ? field.warn(value) : "";
   return (
     <label className="block">
       <span className="block text-sm font-medium text-foreground mb-1">{field.label}</span>
@@ -368,8 +491,10 @@ function Field({ field, value, onChange, depth }) {
       <Control
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
-        {...(field.multiline ? { rows: 3 } : {})}
+        {...(field.multiline ? { rows: field.rows || 3 } : {})}
+        {...(field.type === "number" ? { type: "number", inputMode: "numeric", min: field.min, max: field.max, className: "max-w-[160px]" } : {})}
       />
+      {warning && <span className="block text-xs text-amber-600 mt-1">{warning}</span>}
     </label>
   );
 }
@@ -380,7 +505,11 @@ export default function AdminContent() {
   // Admin-Rolle allein reicht nicht: Es braucht die Zusatzberechtigung «Inhalte bearbeiten».
   const isAdmin = user?.role === "admin" && !!user?.can_edit_content;
   const queryClient = useQueryClient();
-  const [pageKey, setPageKey] = useState(PAGES[0].key);
+  // Direkt auf eine Seite springen, z. B. /AdminContent?page=settings (Kacheln unter «Admin»)
+  const [pageKey, setPageKey] = useState(() => {
+    const wanted = new URLSearchParams(window.location.search).get("page");
+    return PAGES.some((p) => p.key === wanted) ? wanted : PAGES[0].key;
+  });
   const [draft, setDraft] = useState(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [openSection, setOpenSection] = useState(0);
@@ -399,7 +528,7 @@ export default function AdminContent() {
 
   // Gespeicherter Stand der gewählten Seite (Standardtexte, solange nichts gespeichert ist)
   const saved = useMemo(
-    () => (data ? mergeContent(page.defaults, data.value) : null),
+    () => (data ? mergeContent(page.serverDefaults ? data.defaults || {} : page.defaults, data.value) : null),
     [data, page]
   );
 
@@ -468,23 +597,34 @@ export default function AdminContent() {
           <FileText className="w-5 h-5 text-primary" />
         </div>
         <div>
-          <h1 className="text-3xl font-bold text-foreground">Inhalte</h1>
-          <p className="text-muted-foreground mt-0.5">Texte der öffentlichen Infoseiten bearbeiten</p>
+          <h1 className="text-3xl font-bold text-foreground">{page.group === "Einstellungen" ? "Einstellungen" : "Seiten & Texte"}</h1>
+          <p className="text-muted-foreground mt-0.5">
+            {page.group === "Einstellungen"
+              ? "Fristen und Adressen, die überall auf der Webseite gelten."
+              : "Texte der Webseite und der automatischen Mails bearbeiten."}
+          </p>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 mb-4">
-        {PAGES.map((p) => (
-          <Button key={p.key} type="button" size="sm"
-            variant={p.key === pageKey ? "default" : "outline"}
-            onClick={() => switchPage(p.key)}>
-            {p.label}
-          </Button>
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-3 mb-4">
+        {["Seiten", "Texte & Mails", "Einstellungen"].map((group) => (
+          <div key={group}>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground mb-1">{group}</div>
+            <div className="flex flex-wrap gap-2">
+              {PAGES.filter((p) => p.group === group).map((p) => (
+                <Button key={p.key} type="button" size="sm"
+                  variant={p.key === pageKey ? "default" : "outline"}
+                  onClick={() => switchPage(p.key)}>
+                  {p.label}
+                </Button>
+              ))}
+            </div>
+          </div>
         ))}
-        <div className="flex gap-1 ml-auto xl:hidden">
+        {page.path && <div className="flex gap-1 ml-auto xl:hidden">
           <Button type="button" size="sm" variant={mobileView === "edit" ? "secondary" : "ghost"} onClick={() => setMobileView("edit")}>Bearbeiten</Button>
           <Button type="button" size="sm" variant={mobileView === "preview" ? "secondary" : "ghost"} onClick={() => setMobileView("preview")}>Vorschau</Button>
-        </div>
+        </div>}
       </div>
 
       {isLoading || !draft ? (
@@ -492,8 +632,8 @@ export default function AdminContent() {
           <Loader2 className="w-8 h-8 text-primary animate-spin" />
         </div>
       ) : (
-        <div className="xl:grid xl:gap-6" style={{ gridTemplateColumns: "minmax(380px, 500px) minmax(0, 1fr)" }}>
-          <div className={`min-w-0 flex flex-col ${mobileView === "edit" ? "" : "hidden xl:flex"}`}
+        <div className={page.path ? "xl:grid xl:gap-6" : ""} style={page.path ? { gridTemplateColumns: "minmax(380px, 500px) minmax(0, 1fr)" } : undefined}>
+          <div className={`min-w-0 flex flex-col ${!page.path || mobileView === "edit" ? "" : "hidden xl:flex"}`}
             style={{ maxWidth: 760 }}>
             <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
               <p className="text-sm text-muted-foreground">
@@ -501,10 +641,12 @@ export default function AdminContent() {
                   ? `Zuletzt geändert von ${data.updated_by || "unbekannt"} am ${new Date(data.updated_date).toLocaleString("de-CH")}`
                   : "Noch nicht geändert, es gelten die Standardtexte."}
               </p>
-              <a href={page.path} target="_blank" rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
-                Seite ansehen <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              {page.path && (
+                <a href={page.path} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline">
+                  Seite ansehen <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
             </div>
 
             <div className="space-y-3">
@@ -539,10 +681,12 @@ export default function AdminContent() {
             </div>
           </div>
 
-          <div className={`min-w-0 xl:sticky xl:top-4 xl:self-start ${mobileView === "preview" ? "" : "hidden xl:block"}`}
-            style={{ height: "calc(100vh - 140px)", minHeight: 420 }}>
-            <ContentPreview path={page.path} contentKey={pageKey} draft={draft} anchor={anchor} />
-          </div>
+          {page.path && (
+            <div className={`min-w-0 xl:sticky xl:top-4 xl:self-start ${mobileView === "preview" ? "" : "hidden xl:block"}`}
+              style={{ height: "calc(100vh - 140px)", minHeight: 420 }}>
+              <ContentPreview path={page.path} contentKey={pageKey} draft={draft} anchor={anchor} />
+            </div>
+          )}
         </div>
       )}
 
@@ -551,7 +695,7 @@ export default function AdminContent() {
           <AlertDialogHeader>
             <AlertDialogTitle>Auf Standardtexte zurücksetzen?</AlertDialogTitle>
             <AlertDialogDescription>
-              Alle gespeicherten Änderungen an «{page.label}» werden gelöscht. Die Seite zeigt danach wieder die Texte aus dem Code.
+              Alle gespeicherten Änderungen an «{page.label}» werden gelöscht. Danach gelten wieder die Standardwerte.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

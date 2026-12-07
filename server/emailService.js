@@ -54,17 +54,13 @@ async function sendMail({ to, subject, text }) {
 
 async function sendResetEmail(toEmail, token, appBaseUrl) {
   const resetUrl = `${appBaseUrl.replace(/\/$/, '')}/reset-password?token=${token}`;
-
-  const text =
-    'Hallo,\n\n' +
-    'du hast einen Passwort-Reset für dein PeerSkills-Lab-Konto angefordert.\n\n' +
-    'Klicke auf den folgenden Link, um ein neues Passwort zu setzen:\n' +
-    `${resetUrl}\n\n` +
-    'Der Link ist 1 Stunde gültig und kann nur einmal verwendet werden.\n\n' +
-    'Falls du keinen Reset angefordert hast, kannst du diese Mail ignorieren.\n\n' +
-    'PeerSkills Lab';
-
-  await sendMail({ to: toEmail, subject: 'Passwort zurücksetzen – PeerSkills Lab', text });
+  // Texte sind unter Admin → Mails änderbar (siteSettings.js)
+  const { getEmailTemplates, fillTemplate } = require('./siteSettings');
+  const t = await getEmailTemplates();
+  let text = fillTemplate(t.resetBody, { Link: resetUrl });
+  // Ohne {Link} in der Vorlage wäre die Mail nutzlos: Link sicherheitshalber anhängen
+  if (!text.includes(resetUrl)) text += `\n\n${resetUrl}`;
+  await sendMail({ to: toEmail, subject: fillTemplate(t.resetSubject, {}), text });
 }
 
 module.exports = { sendMail, sendResetEmail };

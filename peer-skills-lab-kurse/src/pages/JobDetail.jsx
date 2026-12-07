@@ -7,10 +7,12 @@ import { Card, CardContent } from "@/components/ui/card";
 import { ArrowLeft, Loader2, Mail, Clock, Wallet, CalendarDays, Building2 } from "lucide-react";
 import { useRequireAuth } from "@/lib/useRequireAuth";
 import { queryKeys } from "@/lib/queryKeys";
-import { applyHref, deadlineText, isExpired, JOBS_EMAIL } from "@/lib/jobs";
+import { applyHref, deadlineText, isExpired } from "@/lib/jobs";
+import { useSettings } from "@/lib/useSettings";
 
 export default function JobDetail() {
   const { user } = useRequireAuth();
+  const { jobsEmail: JOBS_EMAIL } = useSettings();
   const id = new URLSearchParams(window.location.search).get("id");
 
   const { data: job, isLoading, isError } = useQuery({
@@ -70,11 +72,11 @@ export default function JobDetail() {
                 </div>
               </div>
             ))}
-            <a href={applyHref(job)} className="block">
+            <a href={applyHref(job, JOBS_EMAIL)} className="block">
               <Button className="w-full"><Mail className="w-4 h-4 mr-2" /> Bewerben</Button>
             </a>
             <p className="text-xs text-muted-foreground text-center">
-              Bewerbung per Mail an <a href={applyHref(job)} className="underline">{JOBS_EMAIL}</a>
+              Bewerbung per Mail an <a href={applyHref(job, JOBS_EMAIL)} className="underline">{JOBS_EMAIL}</a>
             </p>
           </CardContent>
         </Card>

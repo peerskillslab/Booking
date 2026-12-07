@@ -1,7 +1,7 @@
 // @ts-nocheck
 import React from "react";
 import { useIsDarkTheme } from "@/lib/useTheme";
-import { CONTACT_EMAIL } from "@/lib/contact";
+import { useSettings } from "@/lib/useSettings";
 
 // Gemeinsame Farben der öffentlichen Infoseiten (Über uns, FAQ, Tutor:in werden)
 const INFO_LIGHT = {
@@ -33,6 +33,7 @@ export function useInfoTheme() {
 
 // Kasten «Fragen? Schreib uns» am Ende von FAQ und Tutor:in werden
 export function ContactBox({ title, children, accent, id, style }) {
+  const { contactEmail: CONTACT_EMAIL } = useSettings();
   return (
     <div id={id} style={{ padding: "28px 32px", background: "var(--surface)", border: "1px solid var(--line)", borderRadius: 18, ...style }}>
       <div style={{ fontSize: 15, fontWeight: 600, color: "var(--ink)", marginBottom: 6 }}>{title}</div>
