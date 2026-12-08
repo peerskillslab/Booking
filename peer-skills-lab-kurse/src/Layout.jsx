@@ -102,7 +102,7 @@ export default function Layout({ children, currentPageName }) {
           <Logo size={34} />
           <div>
             <div className="psl-brand-name">Peer Skills Lab</div>
-            <div className="psl-brand-sub">Clinical Skills Training</div>
+            <div className="psl-brand-sub">Peer Produced Proficiency</div>
           </div>
         </div>
 
