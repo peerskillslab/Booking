@@ -22,7 +22,8 @@ import {
 import { useToast } from "@/components/ui/use-toast";
 import { useRequireAuth, isAdminUser } from "@/lib/useRequireAuth";
 import { queryKeys } from "@/lib/queryKeys";
-import { getInitials, downloadCsv } from "@/lib/utils";
+import { getInitials } from "@/lib/utils";
+import { downloadXlsx } from "@/lib/xlsx";
 import { participantRows } from "@/lib/participantExport";
 import { MIN_PARTICIPANTS_THRESHOLD, parseCourseDate, formatCourseDate, courseMonthLabel, courseOutcome } from "@/lib/courseUtils";
 import { payrollSessions, payrollRows } from "@/lib/payrollExport";
@@ -56,7 +57,7 @@ export default function AdminStats() {
   const { toast } = useToast();
   const { user } = useRequireAuth(isAdminUser);
   const currentUser = user?.role === "admin" ? user : null;
-  // Zeitraum für die CSV-Exporte, Standard: aktueller Monat
+  // Zeitraum für die Excel-Exporte, Standard: aktueller Monat
   const [rangeFrom, setRangeFrom] = useState(() => iso(startOfMonth(new Date())));
   const [rangeTo, setRangeTo] = useState(() => iso(endOfMonth(new Date())));
   const [onlyHeld, setOnlyHeld] = useState(false);
@@ -210,7 +211,7 @@ export default function AdminStats() {
     .map(([name, s]) => ({ name, ...s }))
     .sort((a, b) => a.name.localeCompare(b.name, "de"));
 
-  // CSV-Exporte für den gewählten Zeitraum. «Monat» ist der Monat des Kursdatums.
+  // Excel-Exporte für den gewählten Zeitraum. «Monat» ist der Monat des Kursdatums.
   const rangeInvalid = !rangeFrom || !rangeTo || rangeFrom > rangeTo;
   const rangeCourses = rangeInvalid ? [] : courses
     .filter((c) => {
@@ -222,7 +223,7 @@ export default function AdminStats() {
     .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
   const rangeSuffix = `${rangeFrom}_bis_${rangeTo}`;
 
-  const handleExportCSV = () => {
+  const handleExportCourses = () => {
     if (rangeCourses.length === 0) {
       toast({ title: "Keine Kurse in diesem Zeitraum", duration: 3000 });
       return;
@@ -243,7 +244,7 @@ export default function AdminStats() {
         ];
       }),
     ];
-    downloadCsv(rows, `statistik_${rangeSuffix}.csv`);
+    downloadXlsx(rows, `statistik_${rangeSuffix}`, { sheetName: "Kurse" });
   };
 
   // Eine Zeile pro angemeldete Person und Kurs
@@ -253,7 +254,7 @@ export default function AdminStats() {
       toast({ title: "Keine Anmeldungen in diesem Zeitraum", duration: 3000 });
       return;
     }
-    downloadCsv(rows, `teilnehmende_${rangeSuffix}.csv`);
+    downloadXlsx(rows, `teilnehmende_${rangeSuffix}`, { sheetName: "Teilnehmende" });
   };
 
   // Lohn: nur stattgefundene Kurse, Stunden aus der Kurszeit jedes Termins
@@ -263,7 +264,8 @@ export default function AdminStats() {
       toast({ title: "Keine stattgefundenen Kurse in diesem Zeitraum", duration: 3000 });
       return;
     }
-    downloadCsv(payrollRows(sessions, hourlyWage), `lohn_${rangeSuffix}.csv`);
+    const { rows, boldRows } = payrollRows(sessions, hourlyWage);
+    downloadXlsx(rows, `lohn_${rangeSuffix}`, { sheetName: "Lohn", boldRows });
   };
   const wageText = `CHF ${Number(hourlyWage).toFixed(2).replace(/\.00$/, ".–")}`;
 
@@ -282,9 +284,9 @@ export default function AdminStats() {
           </div>
         </motion.div>
 
-        {/* CSV-Export mit wählbarem Zeitraum */}
+        {/* Excel-Export mit wählbarem Zeitraum */}
         <div className="psl-admin-card mb-8" style={{ padding: 16 }}>
-          <p className="psl-admin-card-label" style={{ marginBottom: 10 }}>CSV-Export</p>
+          <p className="psl-admin-card-label" style={{ marginBottom: 10 }}>Excel-Export</p>
           <div className="flex flex-wrap items-end gap-3">
             <label className="text-sm">
               <span className="block text-muted-foreground mb-1">Von</span>
@@ -295,17 +297,17 @@ export default function AdminStats() {
               <DateInput value={rangeTo} onChange={setRangeTo} className="w-40" />
             </label>
             <div className="flex gap-2 flex-wrap">
-              <Button variant="outline" size="sm" onClick={handleExportCSV} disabled={isLoading || rangeInvalid}>
+              <Button variant="outline" size="sm" onClick={handleExportCourses} disabled={isLoading || rangeInvalid}>
                 <Download className="w-4 h-4 mr-1.5" />
-                CSV Kurse
+                Excel Kurse
               </Button>
               <Button variant="outline" size="sm" onClick={handleExportParticipants} disabled={isLoading || rangeInvalid}>
                 <Download className="w-4 h-4 mr-1.5" />
-                CSV Teilnehmende
+                Excel Teilnehmende
               </Button>
               <Button variant="outline" size="sm" onClick={handleExportPayroll} disabled={isLoading || rangeInvalid}>
                 <Download className="w-4 h-4 mr-1.5" />
-                CSV Lohn
+                Excel Lohn
               </Button>
             </div>
           </div>
@@ -551,7 +553,7 @@ export default function AdminStats() {
                           parsedTutors.forEach((t) => rows.push([snap.month_label, "—", t.name, "—", "—", t.participants, "—"]));
                           if (parsedTutors.length === 0) rows.push([snap.month_label, "—", "—", "—", "—", snap.total_participants, "—"]);
                         }
-                        downloadCsv(rows, `statistik_${snap.month_label.replace(" ", "_")}.csv`);
+                        downloadXlsx(rows, `statistik_${snap.month_label.replace(" ", "_")}`, { sheetName: snap.month_label });
                       };
                       const handleSnapDelete = async () => {
                         try {
@@ -588,7 +590,7 @@ export default function AdminStats() {
                             <div className="psl-admin-archive-actions">
                               <button className="psl-btn" onClick={handleSnapExport}>
                                 <Download className="w-3.5 h-3.5" />
-                                CSV
+                                Excel
                               </button>
                               <AlertDialog>
                                 <AlertDialogTrigger asChild>

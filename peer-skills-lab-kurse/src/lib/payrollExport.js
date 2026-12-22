@@ -23,8 +23,7 @@ function sessionsOf(course) {
 }
 
 const round2 = (n) => Math.round(n * 100) / 100;
-const chf = (n) => round2(n).toFixed(2);
-const hrs = (n) => String(round2(n));
+const chf = (n) => ({ v: round2(n), money: true });
 
 // Ein Eintrag pro bezahltem Termin
 export function payrollSessions(courses, from, to, now = new Date()) {
@@ -59,12 +58,13 @@ export function payrollSessions(courses, from, to, now = new Date()) {
     a.tutor.localeCompare(b.tutor, "de") || a.key.localeCompare(b.key) || `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
 }
 
-// CSV-Zeilen: Details, Summen pro Tutor:in und Monat, Gesamtsumme
+// Tabellenzeilen: Details, Summen pro Tutor:in und Monat, Gesamtsumme.
+// Gibt auch die Zeilen zurück, die fett sein sollen.
 export function payrollRows(sessions, rate) {
   const rows = [["Monat", "Tutor:in", "Kurs", "Datum", "Zeit", "Stunden", "Ansatz CHF", "Betrag CHF", "Hinweis"]];
   sessions.forEach((s) => rows.push([
     courseMonthLabel(s.date), s.tutor, s.title, formatCourseDate(s.date), s.time,
-    hrs(s.hours), chf(rate), chf(s.hours * rate), s.note,
+    round2(s.hours), chf(rate), chf(s.hours * rate), s.note,
   ]));
 
   const sums = new Map();
@@ -75,15 +75,19 @@ export function payrollRows(sessions, rate) {
     e.count += 1;
     e.hours += s.hours;
   });
+  const boldRows = [];
   rows.push([]);
+  boldRows.push(rows.length);
   rows.push(["Summe pro Tutor:in und Monat"]);
+  boldRows.push(rows.length);
   rows.push(["Monat", "Tutor:in", "Termine", "Stunden", "Betrag CHF"]);
   [...sums.values()]
     .sort((a, b) => a.tutor.localeCompare(b.tutor, "de") || a.ym.localeCompare(b.ym))
-    .forEach((e) => rows.push([e.month, e.tutor, e.count, hrs(e.hours), chf(e.hours * rate)]));
+    .forEach((e) => rows.push([e.month, e.tutor, e.count, round2(e.hours), chf(e.hours * rate)]));
 
   const totalHours = sessions.reduce((sum, s) => sum + s.hours, 0);
   rows.push([]);
-  rows.push(["Total", "", sessions.length, hrs(totalHours), chf(totalHours * rate)]);
-  return rows;
+  boldRows.push(rows.length);
+  rows.push(["Total", "", sessions.length, round2(totalHours), chf(totalHours * rate)]);
+  return { rows, boldRows };
 }

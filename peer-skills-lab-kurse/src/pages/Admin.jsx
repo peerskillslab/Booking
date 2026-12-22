@@ -14,7 +14,7 @@ const SECTIONS = [
       { to: "/AdminCourses", icon: CalendarCog, title: "Kurse verwalten", text: "Alle Kurse ansehen, bearbeiten, absagen und Teilnehmende einsehen." },
       { to: "/AdminUsers", icon: Users, title: "Nutzer:innen", text: "Rollen, Kursrechte und Zusatzrechte vergeben." },
       { to: "/AdminCategories", icon: Tag, title: "Kategorien", text: "Kursarten anlegen, umbenennen, sortieren und deaktivieren." },
-      { to: "/AdminStats", icon: BarChart3, title: "Statistiken", text: "Zahlen pro Monat und CSV-Exporte." },
+      { to: "/AdminStats", icon: BarChart3, title: "Statistiken", text: "Zahlen pro Monat, Excel-Exporte und Lohn." },
       { to: "/AdminJobs", icon: Briefcase, title: "Jobs verwalten", text: "Interne Stellen ausschreiben.", allowed: canManageJobs },
     ],
   },

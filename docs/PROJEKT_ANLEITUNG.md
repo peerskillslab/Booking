@@ -38,7 +38,7 @@ Stand: Dezember 2026
 | Jedes Semester | Unter Admin → Nutzer:innen prüfen, wer Admin oder Tutor:in ist. Ehemalige zurückstufen. |
 | Jedes Semester | Kursrechte der Tutor:innen prüfen (Knopf «Kurse: x von y»). |
 | Jedes Semester | Texte auf «Über uns», «Tutor:in werden» und FAQ aktualisieren (Team, Zahlen, Fotos). |
-| Monatlich | Unter Admin → Statistiken die CSV-Exporte herunterladen, falls ihr die Zahlen aufbewahren wollt. |
+| Monatlich | Unter Admin → Statistiken die Excel-Exporte herunterladen, falls ihr die Zahlen aufbewahren wollt. |
 | Jährlich | Domain `peerskillslab.ch` bei Hostpoint verlängern (sonst funktionieren auch die Mails nicht mehr). |
 | Jährlich | Azure-Kosten im Azure-Portal anschauen (Kostenverwaltung). |
 | Jährlich | Programmpakete aktualisieren lassen (Sicherheitsupdates). Das braucht eine Person, die programmieren kann. |
@@ -127,13 +127,13 @@ Auf jeder Unterseite führt oben «Admin ›» zurück zur Übersicht.
   - Anlegen, umbenennen, Reihenfolge ändern und deaktivieren.
   - Eine Kategorie mit bestehenden Kursen kann nicht gelöscht werden. Man deaktiviert sie stattdessen.
 - **Statistiken**: Zahlen pro Monat.
-  - Beim **CSV-Export** wählt man den Zeitraum mit «Von» und «Bis» (Standard: aktueller Monat)
+  - Beim **Excel-Export** wählt man den Zeitraum mit «Von» und «Bis» (Standard: aktueller Monat)
     oder per Schnellwahl (Dieser Monat, Letzter Monat, Dieses Semester, Dieses Jahr).
     Jede Zeile nennt den Monat des Kurses.
-  - **«CSV Kurse»**: alle Kurse im Zeitraum mit Anzahl Teilnehmender.
-  - **«CSV Teilnehmende»**: wer welchen Kurs besucht hat (Name und Studienjahr).
+  - **«Excel Kurse»**: alle Kurse im Zeitraum mit Anzahl Teilnehmender.
+  - **«Excel Teilnehmende»**: wer welchen Kurs besucht hat (Name und Studienjahr).
   - Kästchen **«Nur stattgefundene Kurse»**: nur Kurse, die vorbei sind und mindestens 3 Teilnehmende hatten.
-  - **«CSV Lohn»**: Stunden × Stundenansatz pro Tutor:in, nur stattgefundene Kurse.
+  - **«Excel Lohn»**: Stunden × Stundenansatz pro Tutor:in, nur stattgefundene Kurse.
     Die Stunden kommen aus der Kurszeit jedes Termins (z. B. 10:00 – 12:00 = 2 h), Zusatztermine zählen einzeln.
     Am Ende stehen Summen pro Tutor:in und Monat und ein Total.
     Zeilen mit «Zeit fehlt – bitte prüfen» haben keine Endzeit und keine Dauer: von Hand ergänzen.
