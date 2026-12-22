@@ -32,6 +32,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import DateInput from "@/components/ui/DateInput";
 
 const iso = (d) => format(d, "yyyy-MM-dd");
+const isYssa = (c) => String(c.category || "").trim().toUpperCase() === "YSSA";
 
 // Schnellwahl für den Export-Zeitraum. Semester: Feb–Jul und Aug–Jan.
 const RANGE_PRESETS = [
@@ -61,6 +62,7 @@ export default function AdminStats() {
   const [rangeFrom, setRangeFrom] = useState(() => iso(startOfMonth(new Date())));
   const [rangeTo, setRangeTo] = useState(() => iso(endOfMonth(new Date())));
   const [onlyHeld, setOnlyHeld] = useState(false);
+  const [excludeYssa, setExcludeYssa] = useState(false);
   const { hourlyWage } = useSettings();
 
   const { data: courses = [], isLoading: coursesLoading } = useQuery({
@@ -218,6 +220,7 @@ export default function AdminStats() {
       if (!c.date || c.status === "cancelled" || c.status === "draft") return false;
       const day = String(c.date).slice(0, 10);
       if (day < rangeFrom || day > rangeTo) return false;
+      if (excludeYssa && isYssa(c)) return false;
       return !onlyHeld || courseOutcome(c, now) === "Stattgefunden";
     })
     .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
@@ -259,7 +262,7 @@ export default function AdminStats() {
 
   // Lohn: nur stattgefundene Kurse, Stunden aus der Kurszeit jedes Termins
   const handleExportPayroll = () => {
-    const sessions = payrollSessions(courses, rangeFrom, rangeTo, now);
+    const sessions = payrollSessions(excludeYssa ? courses.filter((c) => !isYssa(c)) : courses, rangeFrom, rangeTo, now);
     if (sessions.length === 0) {
       toast({ title: "Keine stattgefundenen Kurse in diesem Zeitraum", duration: 3000 });
       return;
@@ -314,6 +317,10 @@ export default function AdminStats() {
           <label className="flex items-center gap-2 text-sm mt-3 cursor-pointer w-fit">
             <Checkbox checked={onlyHeld} onCheckedChange={(v) => setOnlyHeld(!!v)} />
             Nur stattgefundene Kurse (vorbei, mindestens {MIN_PARTICIPANTS_THRESHOLD} Teilnehmende)
+          </label>
+          <label className="flex items-center gap-2 text-sm mt-2 cursor-pointer w-fit">
+            <Checkbox checked={excludeYssa} onCheckedChange={(v) => setExcludeYssa(!!v)} />
+            YSSA-Kurse ausschliessen (gilt für alle drei Exporte)
           </label>
           <div className="flex flex-wrap gap-1.5 mt-3">
             {RANGE_PRESETS.map((p) => (

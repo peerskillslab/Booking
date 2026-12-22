@@ -133,6 +133,7 @@ Auf jeder Unterseite führt oben «Admin ›» zurück zur Übersicht.
   - **«Excel Kurse»**: alle Kurse im Zeitraum mit Anzahl Teilnehmender.
   - **«Excel Teilnehmende»**: wer welchen Kurs besucht hat (Name und Studienjahr).
   - Kästchen **«Nur stattgefundene Kurse»**: nur Kurse, die vorbei sind und mindestens 3 Teilnehmende hatten.
+  - Kästchen **«YSSA-Kurse ausschliessen»**: lässt Kurse der Kategorie YSSA in allen drei Exporten weg.
   - **«Excel Lohn»**: Stunden × Stundenansatz pro Tutor:in, nur stattgefundene Kurse.
     Die Stunden kommen aus der Kurszeit jedes Termins (z. B. 10:00 – 12:00 = 2 h), Zusatztermine zählen einzeln.
     Am Ende stehen Summen pro Tutor:in und Monat und ein Total.
