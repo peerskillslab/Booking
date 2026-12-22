@@ -1,12 +1,12 @@
 // @ts-nocheck
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { peerskillslab } from "@/api/peerskillslabClient";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Loader2, Download, Archive, Trash2, Users, Calendar } from "lucide-react";
 import { motion } from "framer-motion";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell } from "recharts";
-import { format, subMonths } from "date-fns";
+import { format, subMonths, startOfMonth, endOfMonth, startOfYear, endOfYear } from "date-fns";
 import { de } from "date-fns/locale";
 import {
   AlertDialog,
@@ -24,7 +24,26 @@ import { useRequireAuth, isAdminUser } from "@/lib/useRequireAuth";
 import { queryKeys } from "@/lib/queryKeys";
 import { getInitials, downloadCsv } from "@/lib/utils";
 import { participantRows } from "@/lib/participantExport";
-import { MIN_PARTICIPANTS_THRESHOLD, parseCourseDate, formatCourseDate } from "@/lib/courseUtils";
+import { MIN_PARTICIPANTS_THRESHOLD, parseCourseDate, formatCourseDate, courseMonthLabel } from "@/lib/courseUtils";
+import DateInput from "@/components/ui/DateInput";
+
+const iso = (d) => format(d, "yyyy-MM-dd");
+
+// Schnellwahl für den Export-Zeitraum. Semester: Feb–Jul und Aug–Jan.
+const RANGE_PRESETS = [
+  { label: "Dieser Monat", range: (t) => [startOfMonth(t), endOfMonth(t)] },
+  { label: "Letzter Monat", range: (t) => [startOfMonth(subMonths(t, 1)), endOfMonth(subMonths(t, 1))] },
+  {
+    label: "Dieses Semester",
+    range: (t) => {
+      const m = t.getMonth(), y = t.getFullYear();
+      if (m >= 1 && m <= 6) return [new Date(y, 1, 1), new Date(y, 6, 31)];
+      const startYear = m === 0 ? y - 1 : y;
+      return [new Date(startYear, 7, 1), new Date(startYear + 1, 0, 31)];
+    },
+  },
+  { label: "Dieses Jahr", range: (t) => [startOfYear(t), endOfYear(t)] },
+];
 
 const COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--chart-3))", "hsl(var(--chart-4))", "hsl(var(--chart-5))"];
 
@@ -34,6 +53,9 @@ export default function AdminStats() {
   const { toast } = useToast();
   const { user } = useRequireAuth(isAdminUser);
   const currentUser = user?.role === "admin" ? user : null;
+  // Zeitraum für die CSV-Exporte, Standard: aktueller Monat
+  const [rangeFrom, setRangeFrom] = useState(() => iso(startOfMonth(new Date())));
+  const [rangeTo, setRangeTo] = useState(() => iso(endOfMonth(new Date())));
 
   const { data: courses = [], isLoading: coursesLoading } = useQuery({
     queryKey: queryKeys.statsCourses(),
@@ -183,12 +205,25 @@ export default function AdminStats() {
     .map(([name, s]) => ({ name, ...s }))
     .sort((a, b) => a.name.localeCompare(b.name, "de"));
 
-  // CSV Export (aktueller Monat) – einzelne Kurse
+  // CSV-Exporte für den gewählten Zeitraum. «Monat» ist der Monat des Kursdatums.
+  const rangeInvalid = !rangeFrom || !rangeTo || rangeFrom > rangeTo;
+  const rangeCourses = rangeInvalid ? [] : courses
+    .filter((c) => {
+      if (!c.date || c.status === "cancelled" || c.status === "draft") return false;
+      const day = String(c.date).slice(0, 10);
+      return day >= rangeFrom && day <= rangeTo;
+    })
+    .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
+  const rangeSuffix = `${rangeFrom}_bis_${rangeTo}`;
+
   const handleExportCSV = () => {
-    const monthLabel = format(now, "MMMM yyyy", { locale: de });
+    if (rangeCourses.length === 0) {
+      toast({ title: "Keine Kurse in diesem Zeitraum", duration: 3000 });
+      return;
+    }
     const rows = [
       ["Monat", "Kursname", "Tutor:in", "Datum", "Zeit", "Teilnehmende", "Max. Plätze", "Status"],
-      ...currentMonthCourses.map((c) => {
+      ...rangeCourses.map((c) => {
         const isPast = parseCourseDate(c.date) && parseCourseDate(c.date) < now;
         const status = !isPast
           ? "Ausstehend"
@@ -196,7 +231,7 @@ export default function AdminStats() {
             ? "Stattgefunden"
             : "Nicht stattgefunden";
         return [
-          monthLabel,
+          courseMonthLabel(c.date),
           c.title || "—",
           c.instructor || "—",
           formatCourseDate(c.date),
@@ -207,17 +242,17 @@ export default function AdminStats() {
         ];
       }),
     ];
-    downloadCsv(rows, `statistik_${format(now, "yyyy-MM")}.csv`);
+    downloadCsv(rows, `statistik_${rangeSuffix}.csv`);
   };
 
-  // CSV Export (aktueller Monat) – eine Zeile pro angemeldete Person und Kurs
+  // Eine Zeile pro angemeldete Person und Kurs
   const handleExportParticipants = () => {
-    const rows = participantRows(currentMonthCourses, bookings, format(now, "MMMM yyyy", { locale: de }));
+    const rows = participantRows(rangeCourses, bookings);
     if (rows.length === 1) {
-      toast({ title: "Keine Anmeldungen in diesem Monat", duration: 3000 });
+      toast({ title: "Keine Anmeldungen in diesem Zeitraum", duration: 3000 });
       return;
     }
-    downloadCsv(rows, `teilnehmende_${format(now, "yyyy-MM")}.csv`);
+    downloadCsv(rows, `teilnehmende_${rangeSuffix}.csv`);
   };
 
   return (
@@ -233,17 +268,49 @@ export default function AdminStats() {
             <h1 style={{ fontSize: 28, fontWeight: 600, marginBottom: 4 }}>Statistiken</h1>
             <p style={{ fontSize: 14, marginBottom: 0 }}>Übersicht aller Kurse und Buchungen</p>
           </div>
-          <div className="flex gap-2 flex-wrap">
-            <Button variant="outline" size="sm" onClick={handleExportCSV} disabled={isLoading}>
-              <Download className="w-4 h-4 mr-1.5" />
-              CSV Kurse
-            </Button>
-            <Button variant="outline" size="sm" onClick={handleExportParticipants} disabled={isLoading}>
-              <Download className="w-4 h-4 mr-1.5" />
-              CSV Teilnehmende
-            </Button>
-          </div>
         </motion.div>
+
+        {/* CSV-Export mit wählbarem Zeitraum */}
+        <div className="psl-admin-card mb-8" style={{ padding: 16 }}>
+          <p className="psl-admin-card-label" style={{ marginBottom: 10 }}>CSV-Export</p>
+          <div className="flex flex-wrap items-end gap-3">
+            <label className="text-sm">
+              <span className="block text-muted-foreground mb-1">Von</span>
+              <DateInput value={rangeFrom} onChange={setRangeFrom} className="w-40" />
+            </label>
+            <label className="text-sm">
+              <span className="block text-muted-foreground mb-1">Bis</span>
+              <DateInput value={rangeTo} onChange={setRangeTo} className="w-40" />
+            </label>
+            <div className="flex gap-2 flex-wrap">
+              <Button variant="outline" size="sm" onClick={handleExportCSV} disabled={isLoading || rangeInvalid}>
+                <Download className="w-4 h-4 mr-1.5" />
+                CSV Kurse
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleExportParticipants} disabled={isLoading || rangeInvalid}>
+                <Download className="w-4 h-4 mr-1.5" />
+                CSV Teilnehmende
+              </Button>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-1.5 mt-3">
+            {RANGE_PRESETS.map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                className="text-xs px-2.5 py-1 rounded-full border border-border/60 text-muted-foreground hover:text-foreground hover:border-primary/50"
+                onClick={() => { const [a, b] = p.range(new Date()); setRangeFrom(iso(a)); setRangeTo(iso(b)); }}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+          <p className={`text-xs mt-2 ${rangeInvalid ? "text-destructive" : "text-muted-foreground"}`}>
+            {rangeInvalid
+              ? "Bitte zwei gültige Daten eingeben (TT.MM.JJJJ), «Von» vor «Bis»."
+              : `${rangeCourses.length} Kurs${rangeCourses.length === 1 ? "" : "e"} im Zeitraum. Jede Zeile nennt den Monat des Kurses.`}
+          </p>
+        </div>
 
         {isLoading ? (
           <div className="flex justify-center py-20">

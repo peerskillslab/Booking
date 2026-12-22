@@ -127,8 +127,11 @@ Auf jeder Unterseite führt oben «Admin ›» zurück zur Übersicht.
   - Anlegen, umbenennen, Reihenfolge ändern und deaktivieren.
   - Eine Kategorie mit bestehenden Kursen kann nicht gelöscht werden. Man deaktiviert sie stattdessen.
 - **Statistiken**: Zahlen pro Monat.
-  - **«CSV Kurse»**: alle Kurse mit Anzahl Teilnehmender.
-  - **«CSV Teilnehmende»**: wer welchen Kurs besucht hat (Name und Studienjahr, aktueller Monat).
+  - Beim **CSV-Export** wählt man den Zeitraum mit «Von» und «Bis» (Standard: aktueller Monat)
+    oder per Schnellwahl (Dieser Monat, Letzter Monat, Dieses Semester, Dieses Jahr).
+    Jede Zeile nennt den Monat des Kurses.
+  - **«CSV Kurse»**: alle Kurse im Zeitraum mit Anzahl Teilnehmender.
+  - **«CSV Teilnehmende»**: wer welchen Kurs besucht hat (Name und Studienjahr).
   - Die Dateien lassen sich in Excel öffnen.
 - **Jobs verwalten** (Zusatzrecht «Jobs»): Stellen erstellen, bearbeiten, löschen oder als Entwurf speichern.
   Nach Ablauf der Bewerbungsfrist verschwindet eine Stelle automatisch. Nur eingeloggte Personen sehen die Stellen.

@@ -1,8 +1,9 @@
-import { formatCourseDate } from "@/lib/courseUtils";
+import { formatCourseDate, courseMonthLabel } from "@/lib/courseUtils";
 
 // Zeilen für den Export «Teilnehmende»: Kopfzeile, dann eine Zeile pro
 // bestätigter Buchung. Bewusst nur Name und Studienjahr, keine E-Mail.
-export function participantRows(courses, bookings, monthLabel) {
+// «Monat» ist der Monat des Kursdatums.
+export function participantRows(courses, bookings) {
   const byCourse = new Map();
   bookings.forEach((b) => {
     if (!byCourse.has(b.course_id)) byCourse.set(b.course_id, []);
@@ -15,7 +16,7 @@ export function participantRows(courses, bookings, monthLabel) {
     [...(byCourse.get(c.id) || [])]
       .sort((a, b) => (a.user_name || "").localeCompare(b.user_name || "", "de"))
       .forEach((b) => rows.push([
-        monthLabel, c.title || "—", c.category || "—", c.instructor || "—",
+        courseMonthLabel(c.date), c.title || "—", c.category || "—", c.instructor || "—",
         formatCourseDate(c.date), c.time || "—", b.user_name || "—", b.studienjahr ?? "—",
       ]));
   });

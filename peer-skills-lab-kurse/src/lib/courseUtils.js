@@ -31,6 +31,12 @@ export function parseCourseDate(date) {
   return isValid(d) ? d : null;
 }
 
+// Monat eines Kursdatums für Exporte, z. B. «Oktober 2026». Ohne Datum «—».
+export function courseMonthLabel(date) {
+  const d = parseCourseDate(date);
+  return d ? format(d, "MMMM yyyy", { locale: de }) : "—";
+}
+
 /**
  * Formats a course date for display. Returns "—" for missing or unparseable
  * dates — several dialogs previously crashed with RangeError on undated courses.
