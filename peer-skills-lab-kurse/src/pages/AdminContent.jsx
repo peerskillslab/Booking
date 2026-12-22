@@ -283,6 +283,11 @@ const PAGES = [
       { type: "heading", label: "Kontaktadressen" },
       { key: "contactEmail", label: "Kontakt-Mail", hint: "Erscheint in der Fusszeile, in Kontaktkästen und als Ausweichadresse für Abmeldungen." },
       { key: "jobsEmail", label: "Bewerbungs-Mail", hint: "Empfängt die Bewerbungen auf offene Stellen." },
+      { type: "heading", label: "Lohn" },
+      {
+        key: "hourlyWage", label: "Stundenansatz Tutor:innen (CHF)", type: "number", min: 0, max: 1000, step: "0.05",
+        hint: "Wird für den Lohn-Export unter Admin → Statistiken verwendet.",
+      },
     ],
   },
 ];
@@ -492,7 +497,7 @@ function Field({ field, value, onChange, depth }) {
         value={value ?? ""}
         onChange={(e) => onChange(e.target.value)}
         {...(field.multiline ? { rows: field.rows || 3 } : {})}
-        {...(field.type === "number" ? { type: "number", inputMode: "numeric", min: field.min, max: field.max, className: "max-w-[160px]" } : {})}
+        {...(field.type === "number" ? { type: "number", inputMode: field.step ? "decimal" : "numeric", min: field.min, max: field.max, step: field.step, className: "max-w-[160px]" } : {})}
       />
       {warning && <span className="block text-xs text-amber-600 mt-1">{warning}</span>}
     </label>

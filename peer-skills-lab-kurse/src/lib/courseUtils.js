@@ -31,6 +31,14 @@ export function parseCourseDate(date) {
   return isValid(d) ? d : null;
 }
 
+// Ergebnis eines Kurses für Statistik und Exporte: noch nicht vorbei → «Ausstehend»,
+// vorbei mit mindestens MIN_PARTICIPANTS_THRESHOLD Teilnehmenden → «Stattgefunden».
+export function courseOutcome(course, now = new Date()) {
+  const d = parseCourseDate(course.date);
+  if (!d || d >= now) return "Ausstehend";
+  return (course.current_participants || 0) >= MIN_PARTICIPANTS_THRESHOLD ? "Stattgefunden" : "Nicht stattgefunden";
+}
+
 // Monat eines Kursdatums für Exporte, z. B. «Oktober 2026». Ohne Datum «—».
 export function courseMonthLabel(date) {
   const d = parseCourseDate(date);

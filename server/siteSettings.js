@@ -12,6 +12,7 @@ const DEFAULTS = {
     reminderHours: '24',
     jobsEmail: 'jobs@peerskillslab.ch',
     contactEmail: 'info@peerskillslab.ch',
+    hourlyWage: '30',
   },
   emails: {
     resetSubject: 'Passwort zurücksetzen – PeerSkills Lab',
@@ -86,6 +87,13 @@ function intInRange(text, min, max, fallback) {
   return Math.min(max, Math.max(min, Math.round(n)));
 }
 
+// Betrag in CHF, auf Rappen gerundet. Komma oder Punkt als Dezimalzeichen.
+function amountInRange(text, min, max, fallback) {
+  const n = Number(String(text).trim().replace(',', '.'));
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(n * 100) / 100));
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 async function getSettings() {
@@ -97,6 +105,7 @@ async function getSettings() {
     reminderHours: intInRange(s.reminderHours, 1, 168, Number(d.reminderHours)),
     jobsEmail: EMAIL_RE.test(s.jobsEmail.trim()) ? s.jobsEmail.trim() : d.jobsEmail,
     contactEmail: EMAIL_RE.test(s.contactEmail.trim()) ? s.contactEmail.trim() : d.contactEmail,
+    hourlyWage: amountInRange(s.hourlyWage, 0, 1000, Number(d.hourlyWage)),
   };
 }
 

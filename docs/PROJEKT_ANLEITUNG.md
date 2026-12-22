@@ -26,7 +26,7 @@ Stand: Dezember 2026
 - [ ] **Sich selbst die Zusatzrechte geben lassen**: «Inhalte» und «Jobs». Das macht eine Person,
   die diese Rechte schon hat, unter Admin → Nutzer:innen.
 - [ ] **Einstellungen kontrollieren** unter Admin → Einstellungen: Stornofrist, Erinnerungsmails,
-  Kontakt-Mail und Bewerbungs-Mail.
+  Kontakt-Mail, Bewerbungs-Mail und Stundenansatz für den Lohn.
 - [ ] **Impressum und Datenschutz kontrollieren** unter Admin → Seiten & Texte. Dort stehen Namen und
   Adressen der verantwortlichen Personen. Bei einem Wechsel im Vorstand anpassen.
 - [ ] **Testen, ob Mails ankommen**: auf der Webseite «Passwort vergessen» mit der eigenen Adresse ausprobieren.
@@ -132,6 +132,11 @@ Auf jeder Unterseite führt oben «Admin ›» zurück zur Übersicht.
     Jede Zeile nennt den Monat des Kurses.
   - **«CSV Kurse»**: alle Kurse im Zeitraum mit Anzahl Teilnehmender.
   - **«CSV Teilnehmende»**: wer welchen Kurs besucht hat (Name und Studienjahr).
+  - Kästchen **«Nur stattgefundene Kurse»**: nur Kurse, die vorbei sind und mindestens 3 Teilnehmende hatten.
+  - **«CSV Lohn»**: Stunden × Stundenansatz pro Tutor:in, nur stattgefundene Kurse.
+    Die Stunden kommen aus der Kurszeit jedes Termins (z. B. 10:00 – 12:00 = 2 h), Zusatztermine zählen einzeln.
+    Am Ende stehen Summen pro Tutor:in und Monat und ein Total.
+    Zeilen mit «Zeit fehlt – bitte prüfen» haben keine Endzeit und keine Dauer: von Hand ergänzen.
   - Die Dateien lassen sich in Excel öffnen.
 - **Jobs verwalten** (Zusatzrecht «Jobs»): Stellen erstellen, bearbeiten, löschen oder als Entwurf speichern.
   Nach Ablauf der Bewerbungsfrist verschwindet eine Stelle automatisch. Nur eingeloggte Personen sehen die Stellen.
@@ -155,6 +160,7 @@ Auf jeder Unterseite führt oben «Admin ›» zurück zur Übersicht.
   - **Erinnerungsmails** an oder aus, und wie viele Stunden vorher (Standard 24).
   - **Kontakt-Mail** (Fusszeile, Kontaktkästen).
   - **Bewerbungs-Mail** (für offene Stellen).
+  - **Stundenansatz Tutor:innen** in CHF (Standard 30), für den Lohn-Export in der Statistik.
 
 ### Automatische Mails
 

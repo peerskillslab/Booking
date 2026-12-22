@@ -9,6 +9,7 @@ const LOADING = {
   cancellationHours: 72,
   jobsEmail: "jobs@peerskillslab.ch",
   contactEmail: "info@peerskillslab.ch",
+  hourlyWage: 30,
 };
 
 // Einstellungen unter Admin → Einstellungen. Der Server prüft die Werte

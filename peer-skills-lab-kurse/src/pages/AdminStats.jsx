@@ -24,7 +24,10 @@ import { useRequireAuth, isAdminUser } from "@/lib/useRequireAuth";
 import { queryKeys } from "@/lib/queryKeys";
 import { getInitials, downloadCsv } from "@/lib/utils";
 import { participantRows } from "@/lib/participantExport";
-import { MIN_PARTICIPANTS_THRESHOLD, parseCourseDate, formatCourseDate, courseMonthLabel } from "@/lib/courseUtils";
+import { MIN_PARTICIPANTS_THRESHOLD, parseCourseDate, formatCourseDate, courseMonthLabel, courseOutcome } from "@/lib/courseUtils";
+import { payrollSessions, payrollRows } from "@/lib/payrollExport";
+import { useSettings } from "@/lib/useSettings";
+import { Checkbox } from "@/components/ui/checkbox";
 import DateInput from "@/components/ui/DateInput";
 
 const iso = (d) => format(d, "yyyy-MM-dd");
@@ -56,6 +59,8 @@ export default function AdminStats() {
   // Zeitraum für die CSV-Exporte, Standard: aktueller Monat
   const [rangeFrom, setRangeFrom] = useState(() => iso(startOfMonth(new Date())));
   const [rangeTo, setRangeTo] = useState(() => iso(endOfMonth(new Date())));
+  const [onlyHeld, setOnlyHeld] = useState(false);
+  const { hourlyWage } = useSettings();
 
   const { data: courses = [], isLoading: coursesLoading } = useQuery({
     queryKey: queryKeys.statsCourses(),
@@ -211,7 +216,8 @@ export default function AdminStats() {
     .filter((c) => {
       if (!c.date || c.status === "cancelled" || c.status === "draft") return false;
       const day = String(c.date).slice(0, 10);
-      return day >= rangeFrom && day <= rangeTo;
+      if (day < rangeFrom || day > rangeTo) return false;
+      return !onlyHeld || courseOutcome(c, now) === "Stattgefunden";
     })
     .sort((a, b) => `${a.date} ${a.time || ""}`.localeCompare(`${b.date} ${b.time || ""}`));
   const rangeSuffix = `${rangeFrom}_bis_${rangeTo}`;
@@ -224,12 +230,7 @@ export default function AdminStats() {
     const rows = [
       ["Monat", "Kursname", "Tutor:in", "Datum", "Zeit", "Teilnehmende", "Max. Plätze", "Status"],
       ...rangeCourses.map((c) => {
-        const isPast = parseCourseDate(c.date) && parseCourseDate(c.date) < now;
-        const status = !isPast
-          ? "Ausstehend"
-          : (c.current_participants || 0) >= MIN_PARTICIPANTS_THRESHOLD
-            ? "Stattgefunden"
-            : "Nicht stattgefunden";
+        const status = courseOutcome(c, now);
         return [
           courseMonthLabel(c.date),
           c.title || "—",
@@ -254,6 +255,17 @@ export default function AdminStats() {
     }
     downloadCsv(rows, `teilnehmende_${rangeSuffix}.csv`);
   };
+
+  // Lohn: nur stattgefundene Kurse, Stunden aus der Kurszeit jedes Termins
+  const handleExportPayroll = () => {
+    const sessions = payrollSessions(courses, rangeFrom, rangeTo, now);
+    if (sessions.length === 0) {
+      toast({ title: "Keine stattgefundenen Kurse in diesem Zeitraum", duration: 3000 });
+      return;
+    }
+    downloadCsv(payrollRows(sessions, hourlyWage), `lohn_${rangeSuffix}.csv`);
+  };
+  const wageText = `CHF ${Number(hourlyWage).toFixed(2).replace(/\.00$/, ".–")}`;
 
   return (
     <div className="psl-page" style={{ maxWidth: 1100 }}>
@@ -291,8 +303,16 @@ export default function AdminStats() {
                 <Download className="w-4 h-4 mr-1.5" />
                 CSV Teilnehmende
               </Button>
+              <Button variant="outline" size="sm" onClick={handleExportPayroll} disabled={isLoading || rangeInvalid}>
+                <Download className="w-4 h-4 mr-1.5" />
+                CSV Lohn
+              </Button>
             </div>
           </div>
+          <label className="flex items-center gap-2 text-sm mt-3 cursor-pointer w-fit">
+            <Checkbox checked={onlyHeld} onCheckedChange={(v) => setOnlyHeld(!!v)} />
+            Nur stattgefundene Kurse (vorbei, mindestens {MIN_PARTICIPANTS_THRESHOLD} Teilnehmende)
+          </label>
           <div className="flex flex-wrap gap-1.5 mt-3">
             {RANGE_PRESETS.map((p) => (
               <button
@@ -309,6 +329,9 @@ export default function AdminStats() {
             {rangeInvalid
               ? "Bitte zwei gültige Daten eingeben (TT.MM.JJJJ), «Von» vor «Bis»."
               : `${rangeCourses.length} Kurs${rangeCourses.length === 1 ? "" : "e"} im Zeitraum. Jede Zeile nennt den Monat des Kurses.`}
+          </p>
+          <p className="text-xs text-muted-foreground mt-1">
+            Lohn: {wageText} pro Stunde, Stunden aus der Kurszeit jedes Termins, immer nur stattgefundene Kurse. Ansatz änderbar unter Admin → Einstellungen.
           </p>
         </div>
 
