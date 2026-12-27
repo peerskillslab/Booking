@@ -170,3 +170,12 @@ CREATE TABLE IF NOT EXISTS jobs (
   created_date TEXT NOT NULL DEFAULT to_char(NOW() AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"'),
   updated_date TEXT
 );
+
+CREATE TABLE IF NOT EXISTS email_verifications (
+  -- Offener Bestätigungscode pro Konto (nur als Hash), siehe emailVerification.js
+  user_id    TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  code_hash  TEXT NOT NULL,
+  expires_at TIMESTAMPTZ NOT NULL,
+  attempts   INTEGER NOT NULL DEFAULT 0,
+  sent_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

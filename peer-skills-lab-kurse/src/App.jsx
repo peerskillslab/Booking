@@ -35,6 +35,7 @@ import TutorWerden from './pages/TutorWerden';
 import MyStats from './pages/MyStats';
 import Layout from './Layout.jsx';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
+import VerifyEmail from '@/pages/VerifyEmail';
 import { useInactivityLogout } from '@/lib/useInactivityLogout';
 import PublicLayout from './PublicLayout';
 import { SettingsSync } from '@/lib/useSettings';
@@ -86,7 +87,7 @@ const publicPage = (Component, { lazy: isLazy = false } = {}) => {
 };
 
 const AuthenticatedApp = () => {
-  const { isLoadingAuth, authError, logout } = useAuth();
+  const { isLoadingAuth, authError, logout, user } = useAuth();
   const location = useLocation();
   useInactivityLogout(logout);
 
@@ -106,6 +107,17 @@ const AuthenticatedApp = () => {
     }
     return <Navigate to="/AboutUs" replace />;
   }
+
+  // Unbestätigte Mailadresse: zuerst den Code eingeben. Bestätigte Konten brauchen die Seite nicht.
+  const unverified = user?.email_verified === false;
+  if (unverified && location.pathname !== '/VerifyEmail') {
+    if (location.pathname !== '/' && !sessionStorage.getItem('returnUrl')) {
+      sessionStorage.setItem('returnUrl', location.pathname + location.search);
+    }
+    return <Navigate to="/VerifyEmail" replace />;
+  }
+  if (!unverified && location.pathname === '/VerifyEmail') return <Navigate to="/" replace />;
+  if (unverified) return <VerifyEmail />;
 
   return (
     <AnimatePresence mode="wait">

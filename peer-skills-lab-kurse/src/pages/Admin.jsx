@@ -22,7 +22,7 @@ const SECTIONS = [
     title: "Webseite",
     items: [
       { to: "/AdminContent", icon: FileText, title: "Seiten & Texte", text: "Über uns, Tutor:in werden, FAQ, Impressum, Datenschutz und kleine Texte.", allowed: canEditContent },
-      { to: "/AdminContent?page=emails", icon: Mail, title: "Mails", text: "Texte der Reset-Mail und der Kurs-Erinnerung.", allowed: canEditContent },
+      { to: "/AdminContent?page=emails", icon: Mail, title: "Mails", text: "Texte der Reset-Mail, des Bestätigungscodes und der Kurs-Erinnerung.", allowed: canEditContent },
       { to: "/AdminContent?page=settings", icon: SlidersHorizontal, title: "Einstellungen", text: "Stornofrist, Erinnerungen und Kontaktadressen.", allowed: canEditContent },
     ],
   },

@@ -195,6 +195,21 @@ function initDb() {
         console.log('⚠ can_manage_jobs migration failed:', err.message);
       }
 
+      // E-Mail-Bestätigung: bestehende Konten gelten als bestätigt (DEFAULT TRUE),
+      // neue Registrierungen setzen FALSE, bis der Code eingegeben ist.
+      try {
+        const col = await pool.query(`
+          SELECT 1 FROM information_schema.columns
+          WHERE table_name = 'users' AND column_name = 'email_verified'
+        `);
+        if (col.rows.length === 0) {
+          await pool.query('ALTER TABLE users ADD COLUMN email_verified BOOLEAN NOT NULL DEFAULT TRUE');
+          console.log('✓ users.email_verified angelegt (bestehende Konten bestätigt)');
+        }
+      } catch (err) {
+        console.log('⚠ email_verified migration failed:', err.message);
+      }
+
       // Kategorien und Kursrechte: Beim allerersten Start (Tabelle leer) die
       // bisher im Code hinterlegten Kategorien übernehmen und allen bestehenden
       // Tutor:innen alle Kategorien geben, damit niemand ausgesperrt wird.

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { peerskillslab, saveToken } from '@/api/peerskillslabClient';
 import { useAuth } from '@/lib/AuthContext';
@@ -24,6 +24,18 @@ export default function Login() {
   const [studienjahr, setStudienjahr] = useState('1');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  // Bot-Schutz: signierter Zeitstempel vom Server und ein verstecktes Feld
+  const [formToken, setFormToken] = useState('');
+  const [website, setWebsite] = useState('');
+
+  useEffect(() => {
+    if (mode !== 'register') return;
+    let alive = true;
+    peerskillslab.auth.registerToken()
+      .then((d) => { if (alive) setFormToken(d.token); })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, [mode]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -32,15 +44,24 @@ export default function Login() {
     try {
       const data = mode === 'login'
         ? await peerskillslab.auth.login(email, password)
-        : await peerskillslab.auth.register(email, password, fullName, parseInt(studienjahr));
+        : await peerskillslab.auth.register(email, password, fullName, parseInt(studienjahr), { form_token: formToken, website });
 
       saveToken(data.token);
       loginSuccess(data.user);
 
+      // Neue Konten bestätigen zuerst ihre Adresse; returnUrl bleibt für danach
+      if (data.user?.email_verified === false) {
+        navigate('/VerifyEmail', { replace: true });
+        return;
+      }
       const returnUrl = sessionStorage.getItem('returnUrl') || '/';
       sessionStorage.removeItem('returnUrl');
       navigate(returnUrl, { replace: true });
     } catch (err) {
+      // Neues Token holen, damit ein zweiter Versuch klappt (z. B. zu schnell abgeschickt)
+      if (err.message === 'registration_failed') {
+        peerskillslab.auth.registerToken().then((d) => setFormToken(d.token)).catch(() => {});
+      }
       setError(authErrorMessage(err.message));
     } finally {
       setLoading(false);
@@ -109,6 +130,13 @@ export default function Login() {
                     <option key={y} value={y}>{y}. Jahr</option>
                   ))}
                 </select>
+              </div>
+              {/* Nur für Bots: Menschen sehen und erreichen dieses Feld nicht */}
+              <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', top: 'auto', width: 1, height: 1, overflow: 'hidden' }}>
+                <label>
+                  Website
+                  <input type="text" name="website" tabIndex={-1} autoComplete="off" value={website} onChange={e => setWebsite(e.target.value)} />
+                </label>
               </div>
             </>
           )}

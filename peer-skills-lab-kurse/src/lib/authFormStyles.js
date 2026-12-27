@@ -34,6 +34,7 @@ export function authErrorMessage(code) {
     'email und password erforderlich': 'Bitte fülle alle Felder aus.',
     'token und password erforderlich': 'Bitte fülle alle Felder aus.',
     too_many_attempts: 'Zu viele Versuche. Bitte warte 15 Minuten und versuche es dann erneut.',
+    registration_failed: 'Registrierung fehlgeschlagen. Bitte lade die Seite neu und versuche es nochmals.',
   };
   return messages[code] || 'Etwas ist schiefgelaufen. Bitte versuche es später erneut.';
 }

@@ -4,9 +4,10 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 const { getPool } = require('../db/database');
-const { authenticate, requireAuth, JWT_SECRET } = require('../middleware/authenticate');
+const { authenticate, requireAuthAllowUnverified, JWT_SECRET } = require('../middleware/authenticate');
 const { newId, buildUpdate, sanitizeUser: sanitize } = require('../utils');
 const { sendResetEmail } = require('../emailService');
+const { sendVerificationCode, checkVerificationCode } = require('../emailVerification');
 
 const router = express.Router();
 
@@ -31,6 +32,26 @@ const loginLimiter = rateLimit({
 });
 // Registrierung und Passwort-vergessen: pro IP, mit Spielraum für ein ganzes Netz.
 const accountLimiter = rateLimit({ ...limiterDefaults, limit: 30 });
+// Passwort vergessen zusätzlich pro Adresse: höchstens 3 Mails pro Stunde, damit
+// niemand ein fremdes Postfach zumüllen kann.
+const resetMailLimiter = rateLimit({
+  ...limiterDefaults,
+  windowMs: 60 * 60 * 1000,
+  limit: 3,
+  keyGenerator: (req) => `reset:${emailOf(req)}`,
+});
+// Bestätigungscode: Eingabe und erneutes Senden pro Konto
+const verifyLimiter = rateLimit({
+  ...limiterDefaults,
+  limit: 20,
+  keyGenerator: (req) => `verify:${req.user?.id || ipKeyGenerator(req.ip)}`,
+});
+const resendLimiter = rateLimit({
+  ...limiterDefaults,
+  windowMs: 60 * 60 * 1000,
+  limit: 10,
+  keyGenerator: (req) => `resend:${req.user?.id || ipKeyGenerator(req.ip)}`,
+});
 // Passwort zurücksetzen: Token sind 128 Bit zufällig, Raten ist aussichtslos.
 const resetLimiter = rateLimit({ ...limiterDefaults, limit: 30 });
 // Passwortwechsel im Profil: pro angemeldetem Konto (Raten von current_password).
@@ -63,10 +84,35 @@ function makeToken(user) {
   });
 }
 
+// Unsichtbare Bot-Falle: Das Formular holt beim Öffnen ein signiertes
+// Zeitstempel-Token. Die Registrierung braucht es, und es muss mindestens
+// REGISTER_MIN_MS alt sein (Menschen brauchen länger zum Ausfüllen).
+// Dazu ein verstecktes Feld («website»), das nur Bots ausfüllen.
+const REGISTER_MIN_MS = 3000;
+const REGISTER_TOKEN_TTL = '2h';
+
+// GET /api/auth/register-token
+router.get('/register-token', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.json({ token: jwt.sign({ purpose: 'register', t: Date.now() }, JWT_SECRET, { expiresIn: REGISTER_TOKEN_TTL }) });
+});
+
+function looksLikeBot(body) {
+  if (String(body.website || '').trim() !== '') return true;
+  try {
+    const payload = jwt.verify(String(body.form_token || ''), JWT_SECRET);
+    if (payload.purpose !== 'register') return true;
+    return Date.now() - Number(payload.t) < REGISTER_MIN_MS;
+  } catch {
+    return true;
+  }
+}
+
 // POST /api/auth/register
 router.post('/register', accountLimiter, async (req, res) => {
   try {
     const { email, password, full_name, studienjahr } = req.body;
+    if (looksLikeBot(req.body)) return res.status(400).json({ error: 'registration_failed' });
     if (!email || !password) return res.status(400).json({ error: 'email und password erforderlich' });
     if (password.length < 8) return res.status(400).json({ error: 'password must be at least 8 characters' });
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).toLowerCase().trim())) {
@@ -84,12 +130,14 @@ router.post('/register', accountLimiter, async (req, res) => {
     const hash = await bcrypt.hash(password, 10);
     const id = newId();
     await pool.query(
-      'INSERT INTO users (id, email, password_hash, full_name, role, studienjahr) VALUES ($1, $2, $3, $4, $5, $6)',
+      'INSERT INTO users (id, email, password_hash, full_name, role, studienjahr, email_verified) VALUES ($1, $2, $3, $4, $5, $6, FALSE)',
       [id, email.toLowerCase().trim(), hash, full_name || '', 'student', year]
     );
 
     const userResult = await pool.query('SELECT * FROM users WHERE id = $1', [id]);
     const user = userResult.rows[0];
+    // Fehlt die Mail, kann man sie auf der Bestätigungsseite erneut anfordern
+    await sendVerificationCode(user, { force: true });
     res.json({ token: makeToken(user), user: sanitize(user) });
   } catch (err) {
     console.error(err);
@@ -121,7 +169,7 @@ router.post('/login', loginLimiter, async (req, res) => {
 });
 
 // GET /api/auth/me
-router.get('/me', requireAuth, async (req, res) => {
+router.get('/me', requireAuthAllowUnverified, async (req, res) => {
   try {
     // categories: Kursrechte (welche Kategorien die Person ausschreiben darf)
     const result = await getPool().query(
@@ -136,7 +184,7 @@ router.get('/me', requireAuth, async (req, res) => {
 });
 
 // PATCH /api/auth/me
-router.patch('/me', limitPasswordChange, requireAuth, async (req, res) => {
+router.patch('/me', limitPasswordChange, requireAuthAllowUnverified, async (req, res) => {
   try {
     const pool = getPool();
     const { full_name, studienjahr, password, current_password, email } = req.body;
@@ -199,10 +247,13 @@ router.patch('/me', limitPasswordChange, requireAuth, async (req, res) => {
     if (studienjahr !== undefined) updates.studienjahr = studienjahr;
     if (password) updates.password_hash = await bcrypt.hash(password, 10);
     if (email !== undefined) updates.email = email.toLowerCase().trim();
+    const emailChanged = email !== undefined && updates.email !== req.user.email;
+    // Neue Adresse muss wieder bestätigt werden
+    if (emailChanged) updates.email_verified = false;
 
     if (Object.keys(updates).length === 0) return res.json(sanitize(req.user));
 
-    const { setClause, values, nextParam } = buildUpdate(updates, ['full_name', 'studienjahr', 'password_hash', 'email']);
+    const { setClause, values, nextParam } = buildUpdate(updates, ['full_name', 'studienjahr', 'password_hash', 'email', 'email_verified']);
     values.push(req.user.id);
 
     // Die Mailadresse steht auch in Buchungen, Kursen und Vorlagen. Alles in
@@ -231,6 +282,7 @@ router.patch('/me', limitPasswordChange, requireAuth, async (req, res) => {
 
     const updatedResult = await pool.query('SELECT * FROM users WHERE id = $1', [req.user.id]);
     const updated = updatedResult.rows[0];
+    if (emailChanged) await sendVerificationCode(updated, { force: true });
     res.json(sanitize(updated));
   } catch (err) {
     console.error(err);
@@ -239,7 +291,7 @@ router.patch('/me', limitPasswordChange, requireAuth, async (req, res) => {
 });
 
 // POST /api/auth/forgot-password
-router.post('/forgot-password', accountLimiter, async (req, res) => {
+router.post('/forgot-password', accountLimiter, resetMailLimiter, async (req, res) => {
   try {
     const { email } = req.body;
     if (!email) return res.status(400).json({ error: 'email erforderlich' });
@@ -280,6 +332,34 @@ router.post('/forgot-password', accountLimiter, async (req, res) => {
   }
 });
 
+// POST /api/auth/verify-email  { code }
+router.post('/verify-email', requireAuthAllowUnverified, verifyLimiter, async (req, res) => {
+  try {
+    if (req.user.email_verified) return res.json(sanitize(req.user));
+    const result = await checkVerificationCode(req.user.id, req.body?.code);
+    if (result.error) return res.status(400).json({ error: result.error });
+    const updated = (await getPool().query('SELECT * FROM users WHERE id = $1', [req.user.id])).rows[0];
+    res.json(sanitize(updated));
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
+// POST /api/auth/resend-verification
+router.post('/resend-verification', requireAuthAllowUnverified, resendLimiter, async (req, res) => {
+  try {
+    if (req.user.email_verified) return res.json({ ok: true, already: true });
+    const result = await sendVerificationCode(req.user);
+    if (result.error === 'resend_too_soon') return res.status(429).json(result);
+    if (result.error) return res.status(502).json(result);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Internal server error' });
+  }
+});
+
 // POST /api/auth/reset-password
 router.post('/reset-password', resetLimiter, async (req, res) => {
   try {
@@ -301,7 +381,8 @@ router.post('/reset-password', resetLimiter, async (req, res) => {
     }
 
     const hash = await bcrypt.hash(password, 10);
-    await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, claim.rows[0].user_id]);
+    // Wer den Link aus der Mail nutzt, hat Zugriff auf das Postfach: Adresse gilt als bestätigt
+    await pool.query('UPDATE users SET password_hash = $1, email_verified = TRUE WHERE id = $2', [hash, claim.rows[0].user_id]);
 
     res.json({ message: 'Passwort erfolgreich geändert.' });
   } catch (err) {

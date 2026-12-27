@@ -24,6 +24,14 @@ const DEFAULTS = {
       'Der Link ist 1 Stunde gültig und kann nur einmal verwendet werden.\n\n' +
       'Falls du keinen Reset angefordert hast, kannst du diese Mail ignorieren.\n\n' +
       'PeerSkills Lab',
+    verifySubject: 'Dein Bestätigungscode – PeerSkills Lab',
+    verifyBody:
+      'Hallo {Name},\n\n' +
+      'dein Code zur Bestätigung deiner E-Mail-Adresse lautet:\n\n' +
+      '{Code}\n\n' +
+      'Gib ihn auf der Webseite ein. Der Code ist 15 Minuten gültig.\n\n' +
+      'Falls du dich nicht bei PeerSkills Lab registriert hast, kannst du diese Mail ignorieren.\n\n' +
+      'PeerSkills Lab',
     reminderSubject: 'Erinnerung: {Kurs} am {Datum} – PeerSkills Lab',
     reminderBody:
       'Hallo {Name},\n\n' +

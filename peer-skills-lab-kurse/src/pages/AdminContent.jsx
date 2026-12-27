@@ -261,6 +261,13 @@ const PAGES = [
         hint: "Platzhalter: {Link} (Link zum neuen Passwort, muss im Text stehen).",
         warn: (v) => (v && !v.includes("{Link}") ? "{Link} fehlt. Der Link wird sonst unten angehängt." : ""),
       },
+      { type: "heading", label: "Bestätigungscode bei der Registrierung" },
+      { key: "verifySubject", label: "Betreff" },
+      {
+        key: "verifyBody", label: "Text", multiline: true, rows: 12,
+        hint: "Platzhalter: {Code} (6-stelliger Code, muss im Text stehen) {Name}.",
+        warn: (v) => (v && !v.includes("{Code}") ? "{Code} fehlt. Der Code wird sonst unten angehängt." : ""),
+      },
     ],
   },
   {

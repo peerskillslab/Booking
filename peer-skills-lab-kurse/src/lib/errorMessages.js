@@ -15,6 +15,7 @@ const MESSAGES = {
   title_required: "Bitte gib einen Titel ein.",
   invalid_deadline: "Die Bewerbungsfrist ist kein gültiges Datum.",
   too_long: "Ein Feld ist zu lang.",
+  email_not_verified: "Bitte bestätige zuerst deine E-Mail-Adresse mit dem Code aus der Mail.",
   too_many_attempts: "Zu viele Versuche. Bitte warte 15 Minuten und versuche es dann erneut.",
   "title, category, date, max_participants sind erforderlich": "Bitte fülle Titel, Kategorie, Datum und maximale Teilnehmendenzahl aus.",
   "title und category sind erforderlich": "Bitte fülle Titel und Kategorie aus.",

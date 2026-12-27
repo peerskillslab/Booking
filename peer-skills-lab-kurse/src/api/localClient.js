@@ -116,11 +116,24 @@ export const localClient = {
       });
     },
 
-    register(email, password, fullName, studienjahr) {
+    // Bot-Schutz: Token beim Öffnen des Formulars holen (siehe server/routes/auth.js)
+    registerToken() {
+      return apiFetch('/auth/register-token');
+    },
+
+    register(email, password, fullName, studienjahr, botCheck = {}) {
       return apiFetch('/auth/register', {
         method: 'POST',
-        body: JSON.stringify({ email, password, full_name: fullName, studienjahr }),
+        body: JSON.stringify({ email, password, full_name: fullName, studienjahr, ...botCheck }),
       });
+    },
+
+    verifyEmail(code) {
+      return apiFetch('/auth/verify-email', { method: 'POST', body: JSON.stringify({ code }) });
+    },
+
+    resendVerification() {
+      return apiFetch('/auth/resend-verification', { method: 'POST' });
     },
 
     forgotPassword(email) {

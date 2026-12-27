@@ -51,7 +51,8 @@ Wichtig:
   wie lange automatische Sicherungen aufbewahrt werden, und einmal eine Wiederherstellung durchspielen.
 - [ ] **Datenschutzerklärung ergänzen** (unter Admin → Seiten & Texte → Datenschutz): automatische Mails über
   Microsoft Azure (Datenstandort Schweiz), Kurs-Erinnerungen und die Seite «Offene Stellen» erwähnen.
-- [ ] **Registrierung ist für alle offen**: Jede E-Mail-Adresse kann ein Konto erstellen. Eventuell auf Uni-Adressen beschränken.
+- [ ] **Registrierung ist für alle offen**: Jede echte E-Mail-Adresse kann ein Konto erstellen (sie muss mit Code
+  bestätigt werden). Falls trotzdem Spam-Konten auftauchen: auf Uni-Adressen beschränken.
 
 Nützlich:
 - [ ] **Eigene Adresse für die Webseite**: Heute läuft sie unter einer langen Azure-Adresse. Schöner wäre z. B.
@@ -91,6 +92,11 @@ damit nie alle ausgesperrt sind.
 
 ### Für Studierende
 
+- **Registrieren**: Nach der Registrierung kommt ein 6-stelliger Code per Mail (15 Minuten gültig).
+  Erst mit dem Code ist das Konto freigeschaltet. Bis dahin führt jede Seite zur Code-Eingabe.
+  - «Code erneut senden» geht nach 60 Sekunden. Nach 5 falschen Versuchen braucht es einen neuen Code.
+  - Unbestätigte Konten werden nach 7 Tagen automatisch gelöscht.
+  - Wer über «Passwort vergessen» ein neues Passwort setzt, gilt ebenfalls als bestätigt.
 - **Kurs buchen**: In der Kursübersicht einen Kurs anklicken und «Buchen» wählen.
 - **Abmelden**: Unter «Meine Buchungen», bis zur Stornofrist (Standard: 72 Stunden vor Kursbeginn).
   Danach geht es nur noch per Mail an die Tutor:in. Die Seite zeigt dann einen gelben Hinweis mit Mail-Link.
@@ -98,7 +104,7 @@ damit nie alle ausgesperrt sind.
 - **Passwort vergessen**: Auf der Login-Seite. Man bekommt eine Mail mit einem Link, der 1 Stunde gilt.
 - **Offene Stellen**: Interne Jobs ansehen. «Bewerben» öffnet eine Mail an die Bewerbungsadresse.
 - **Profil**: Name, Studienjahr und Passwort ändern. Eine neue E-Mail-Adresse (= Login) muss man mit dem
-  aktuellen Passwort bestätigen.
+  aktuellen Passwort bestätigen. Danach kommt ein Code an die neue Adresse, bis dahin ist das Konto gesperrt.
 
 ### Für Tutor:innen
 
@@ -152,10 +158,10 @@ Auf jeder Unterseite führt oben «Admin ›» zurück zur Übersicht.
   - **«Auf Standardtexte zurücksetzen»** stellt den ursprünglichen Text wieder her.
   - **Fotos und Logos** (Team, Partner) lädt man hier direkt hoch. Sie werden automatisch verkleinert.
   - Bei Impressum und Datenschutz gilt: Eine Leerzeile trennt Absätze, Zeilen mit «- » am Anfang werden zur Aufzählung.
-- **Mails**: Betreff und Text der Erinnerungsmail und der Passwort-Mail.
+- **Mails**: Betreff und Text der Erinnerungsmail, der Passwort-Mail und der Mail mit dem Bestätigungscode.
   - Platzhalter in geschweiften Klammern werden automatisch ersetzt:
     `{Name}`, `{Kurs}`, `{Datum}`, `{Zeit}`, `{Ort}`, `{Tutor:in}`, `{Kontakt}`, `{Link}`.
-  - In der Passwort-Mail muss `{Link}` vorkommen.
+  - In der Passwort-Mail muss `{Link}` vorkommen, in der Code-Mail `{Code}`.
 - **Einstellungen**:
   - **Stornofrist** in Stunden (Standard 72).
   - **Erinnerungsmails** an oder aus, und wie viele Stunden vorher (Standard 24).
@@ -167,8 +173,14 @@ Auf jeder Unterseite führt oben «Admin ›» zurück zur Übersicht.
 
 Die Webseite verschickt Mails selbst, über **Azure Communication Services** mit dem Absender
 `noreply@peerskillslab.ch`:
-- Passwort zurücksetzen
+- Bestätigungscode bei der Registrierung und bei einer neuen Mailadresse
+- Passwort zurücksetzen (höchstens 3 Mails pro Adresse und Stunde)
 - Erinnerung vor jedem Kurstermin (jeder Termin nur einmal)
+
+**Schutz vor Bots** bei der Registrierung, unsichtbar für echte Personen:
+- Ein verstecktes Feld, das nur Programme ausfüllen.
+- Eine Mindestzeit von 3 Sekunden zwischen dem Öffnen des Formulars und dem Absenden.
+- Dazu begrenzt die Webseite die Zahl der Versuche pro IP-Adresse (Login, Registrierung, Passwort vergessen).
 
 Damit das funktioniert, braucht es bei Hostpoint vier DNS-Einträge für `peerskillslab.ch`:
 1× `ms-domain-verification`, den SPF-Eintrag und 2× DKIM. **Diese Einträge nicht löschen.**

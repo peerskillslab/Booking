@@ -38,7 +38,17 @@ function authenticate(req, res, next) {
   }
 }
 
+// Konten mit unbestätigter Mailadresse dürfen nichts ausser ihr Profil lesen,
+// den Code eingeben oder das Konto löschen (requireAuthAllowUnverified).
+const notVerified = (user) => user.email_verified === false;
+
 function requireAuth(req, res, next) {
+  if (!req.user) return res.status(401).json({ error: 'auth_required' });
+  if (notVerified(req.user)) return res.status(403).json({ error: 'email_not_verified' });
+  next();
+}
+
+function requireAuthAllowUnverified(req, res, next) {
   if (!req.user) return res.status(401).json({ error: 'auth_required' });
   next();
 }
@@ -46,9 +56,10 @@ function requireAuth(req, res, next) {
 function requireRole(...roles) {
   return (req, res, next) => {
     if (!req.user) return res.status(401).json({ error: 'auth_required' });
+    if (notVerified(req.user)) return res.status(403).json({ error: 'email_not_verified' });
     if (!roles.includes(req.user.role)) return res.status(403).json({ error: 'forbidden' });
     next();
   };
 }
 
-module.exports = { authenticate, requireAuth, requireRole, JWT_SECRET };
+module.exports = { authenticate, requireAuth, requireAuthAllowUnverified, requireRole, JWT_SECRET };

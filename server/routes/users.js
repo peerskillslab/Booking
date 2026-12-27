@@ -1,6 +1,6 @@
 const express = require('express');
 const { getPool } = require('../db/database');
-const { authenticate, requireAuth, requireRole } = require('../middleware/authenticate');
+const { authenticate, requireAuth, requireAuthAllowUnverified, requireRole } = require('../middleware/authenticate');
 const { parseSort, buildUpdate, courseStart, sanitizeUser: sanitize } = require('../utils');
 
 const router = express.Router();
@@ -164,7 +164,8 @@ router.put('/:id/categories', requireRole('admin'), async (req, res) => {
 });
 
 // DELETE /api/entities/users/:id  — own account or admin
-router.delete('/:id', requireAuth, async (req, res) => {
+// Auch unbestätigte Konten dürfen sich selbst löschen
+router.delete('/:id', requireAuthAllowUnverified, async (req, res) => {
   const pool = getPool();
   try {
     if (req.params.id !== req.user.id && req.user.role !== 'admin') {

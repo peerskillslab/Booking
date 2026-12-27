@@ -403,7 +403,8 @@ export default function MyProfile() {
               <AlertDialogTitle>E-Mail-Adresse wirklich ändern?</AlertDialogTitle>
               <AlertDialogDescription>
                 Deine E-Mail-Adresse ist dein Login. Nach der Änderung meldest du dich mit der neuen Adresse an.
-                Bestätige die Änderung mit deinem aktuellen Passwort.
+                Bestätige die Änderung mit deinem aktuellen Passwort. Danach bekommst du einen Code an die neue Adresse,
+                mit dem du sie bestätigst.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <Input
