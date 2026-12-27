@@ -421,11 +421,23 @@ export const DATENSCHUTZ_DEFAULTS = {
       body: "Nach dem schweizerischen Datenschutzgesetz haben Sie das Recht:\n\n- Auskunft über gespeicherte personenbezogene Daten zu erhalten\n- die Berichtigung unrichtiger Daten zu verlangen\n- die Löschung Ihrer Daten zu verlangen, sofern keine gesetzliche Aufbewahrungspflicht besteht\n\nAnfragen hierzu können an die oben genannte Kontaktadresse gerichtet werden.",
     },
     {
-      heading: "10. Änderungen",
+      heading: "10. Automatische E-Mails",
+      body: "Für Bestätigungscodes bei der Registrierung, Mails zum Zurücksetzen des Passworts und Erinnerungen vor gebuchten Kursen nutzen wir Microsoft Azure Communication Services. Die Daten werden in der Schweiz gespeichert. Dafür werden Ihre E-Mail-Adresse, Ihr Name und die Kursangaben (Titel, Datum, Zeit, Ort) verwendet. Die Erinnerung erhalten Sie automatisch vor jedem gebuchten Kurstermin.",
+    },
+    {
+      heading: "11. Benutzerkonto und Bestätigung der E-Mail-Adresse",
+      body: "Nach der Registrierung senden wir Ihnen einen Bestätigungscode an Ihre E-Mail-Adresse. Damit prüfen wir, dass die Adresse Ihnen gehört. Dasselbe gilt, wenn Sie Ihre E-Mail-Adresse im Profil ändern.\n\nKonten, die nicht innerhalb von 7 Tagen bestätigt werden, löschen wir automatisch.\n\nWird ein Konto gelöscht, entfernen wir die Buchungen für kommende Kurse. Buchungen vergangener Kurse bleiben ohne Name und E-Mail-Adresse für die Statistik erhalten.",
+    },
+    {
+      heading: "12. Offene Stellen",
+      body: "Interne Stellenangebote sehen nur eingeloggte Personen. Bewerbungen senden Sie per E-Mail an die angegebene Adresse. Auf der Webseite selbst speichern wir dazu keine Daten.",
+    },
+    {
+      heading: "13. Änderungen",
       body: "Wir behalten uns vor, diese Datenschutzerklärung jederzeit anzupassen, damit sie den aktuellen rechtlichen Anforderungen entspricht oder Änderungen unserer Leistungen berücksichtigt.",
     },
   ],
-  footnote: "Stand: August 2026",
+  footnote: "Stand: Dezember 2026",
 };
 
 // Kleine Texte an verschiedenen Stellen der Webseite

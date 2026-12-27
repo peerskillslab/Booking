@@ -49,8 +49,8 @@ Stand: Dezember 2026
 Wichtig:
 - [ ] **Wiederherstellung üben**: Die Datenbank (`peerskills-pg-aa7d0f-v3`) sichert sich automatisch, die Sicherungen
   bleiben 35 Tage. Einmal im Azure-Portal eine Wiederherstellung in eine Test-Datenbank durchspielen.
-- [ ] **Datenschutzerklärung ergänzen** (unter Admin → Seiten & Texte → Datenschutz): automatische Mails über
-  Microsoft Azure (Datenstandort Schweiz), Kurs-Erinnerungen und die Seite «Offene Stellen» erwähnen.
+- [ ] **Datenschutzerklärung aktuell halten**: Bei jeder neuen Funktion, die Personendaten nutzt (neue Mails,
+  neue Dienste), unter Admin → Seiten & Texte → Datenschutz ergänzen.
 - [ ] **Registrierung ist für alle offen**: Jede echte E-Mail-Adresse kann ein Konto erstellen (sie muss mit Code
   bestätigt werden). Falls trotzdem Spam-Konten auftauchen: auf Uni-Adressen beschränken.
 
