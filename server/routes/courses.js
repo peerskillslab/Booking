@@ -2,7 +2,7 @@ const express = require('express');
 const { getPool } = require('../db/database');
 const { authenticate, requireAuth, requireRole } = require('../middleware/authenticate');
 const { canReadCourse, canWriteCourse, canDeleteCourse, canUseCategory } = require('../middleware/authorize');
-const { newId, parseSort, buildWhere, buildUpdate } = require('../utils');
+const { newId, parseSort, buildWhere, buildUpdate, isSafeImageUrl } = require('../utils');
 
 const router = express.Router();
 router.use(authenticate);
@@ -116,6 +116,13 @@ router.post('/', requireAuth, requireRole('tutor', 'admin'), async (req, res) =>
     if (!(await canUseCategory(req.user, category))) {
       return res.status(403).json({ error: 'category_forbidden' });
     }
+    if (!isSafeImageUrl(rest.image_url)) return res.status(400).json({ error: 'invalid_image_url' });
+    // Tutor:innen schreiben immer in eigenem Namen aus. Nur Admins dürfen eine
+    // andere Person als Tutor:in eintragen.
+    if (req.user.role !== 'admin') {
+      rest.instructor = req.user.full_name || req.user.email;
+      rest.instructor_email = req.user.email;
+    }
 
     const id = newId();
     const now = new Date().toISOString();
@@ -186,6 +193,14 @@ router.patch('/:id', requireAuth, async (req, res) => {
       if (patch.max_participants < course.current_participants) {
         return res.status(400).json({ error: 'max_below_participants' });
       }
+    }
+    if (patch.image_url !== undefined && patch.image_url !== course.image_url && !isSafeImageUrl(patch.image_url)) {
+      return res.status(400).json({ error: 'invalid_image_url' });
+    }
+    // Die Tutor:in eines Kurses wechseln nur Admins
+    if (req.user.role !== 'admin') {
+      delete patch.instructor;
+      delete patch.instructor_email;
     }
     const requestedEmail = patch.instructor_email;
     delete patch.instructor_email;

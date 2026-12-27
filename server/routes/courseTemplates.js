@@ -2,7 +2,7 @@ const express = require('express');
 const { getPool } = require('../db/database');
 const { authenticate, requireAuth } = require('../middleware/authenticate');
 const { canReadTemplate, canWriteTemplate, canUseCategory } = require('../middleware/authorize');
-const { newId, parseSort, buildUpdate } = require('../utils');
+const { newId, parseSort, buildUpdate, isSafeImageUrl } = require('../utils');
 
 const router = express.Router();
 router.use(authenticate);
@@ -46,6 +46,7 @@ router.post('/', requireAuth, async (req, res) => {
     if (!(await canUseCategory(req.user, category))) {
       return res.status(403).json({ error: 'category_forbidden' });
     }
+    if (!isSafeImageUrl(rest.image_url)) return res.status(400).json({ error: 'invalid_image_url' });
 
     const id = newId();
     const now = new Date().toISOString();
@@ -81,6 +82,9 @@ router.patch('/:id', requireAuth, async (req, res) => {
       return res.status(403).json({ error: 'category_forbidden' });
     }
 
+    if (req.body.image_url !== undefined && req.body.image_url !== tpl.image_url && !isSafeImageUrl(req.body.image_url)) {
+      return res.status(400).json({ error: 'invalid_image_url' });
+    }
     const editable = ['title','description','short_description','category','duration_minutes','max_participants','location','image_url','level','session_count'];
     const { setClause, values, nextParam } = buildUpdate(req.body, editable);
     if (!setClause) return res.json(tpl);

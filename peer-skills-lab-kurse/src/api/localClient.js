@@ -165,11 +165,15 @@ export const localClient = {
       window.location.href = '/login';
     },
 
-    updateMe(data) {
-      return apiFetch('/auth/me', {
+    // Nach einem Passwortwechsel schickt der Server einen neuen Login mit
+    // (alle älteren sind damit ungültig).
+    async updateMe(data) {
+      const { token, ...user } = await apiFetch('/auth/me', {
         method: 'PATCH',
         body: JSON.stringify(data),
       });
+      if (token) saveToken(token);
+      return user;
     },
   },
 

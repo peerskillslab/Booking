@@ -78,11 +78,21 @@ function courseStart(dateStr, timeStr) {
   return new Date(ms);
 }
 
+// Bild-Adressen für Kurse und Vorlagen: leer, eigene Datei («/…») oder https.
+// Verhindert javascript:-, data:- und unverschlüsselte http-Adressen.
+function isSafeImageUrl(url) {
+  if (url === undefined || url === null || url === '') return true;
+  const s = String(url).trim();
+  if (s.length > 2000) return false;
+  if (s.startsWith('/') && !s.startsWith('//')) return true;
+  return /^https:\/\/[^\s"'<>]+$/i.test(s);
+}
+
 // Nutzerdaten ohne Passwort-Hash für API-Antworten
 function sanitizeUser(user) {
   if (!user) return null;
-  const { password_hash, ...safe } = user;
+  const { password_hash, token_version, ...safe } = user;
   return safe;
 }
 
-module.exports = { newId, parseSort, buildWhere, buildUpdate, courseStart, sanitizeUser };
+module.exports = { newId, parseSort, buildWhere, buildUpdate, courseStart, sanitizeUser, isSafeImageUrl };

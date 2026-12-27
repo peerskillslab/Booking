@@ -47,8 +47,8 @@ Stand: Dezember 2026
 ### Offene Punkte (sollten bei Gelegenheit erledigt werden)
 
 Wichtig:
-- [ ] **Datensicherung prüfen**: Im Azure-Portal bei der Datenbank (`peerskills-pg-aa7d0f-v3`) nachsehen,
-  wie lange automatische Sicherungen aufbewahrt werden, und einmal eine Wiederherstellung durchspielen.
+- [ ] **Wiederherstellung üben**: Die Datenbank (`peerskills-pg-aa7d0f-v3`) sichert sich automatisch, die Sicherungen
+  bleiben 35 Tage. Einmal im Azure-Portal eine Wiederherstellung in eine Test-Datenbank durchspielen.
 - [ ] **Datenschutzerklärung ergänzen** (unter Admin → Seiten & Texte → Datenschutz): automatische Mails über
   Microsoft Azure (Datenstandort Schweiz), Kurs-Erinnerungen und die Seite «Offene Stellen» erwähnen.
 - [ ] **Registrierung ist für alle offen**: Jede echte E-Mail-Adresse kann ein Konto erstellen (sie muss mit Code
@@ -109,6 +109,8 @@ damit nie alle ausgesperrt sind.
 ### Für Tutor:innen
 
 - **Kurs ausschreiben**: Vorlage wählen, Datum und Zeit eintragen, «Ausschreiben».
+  - Tutor:innen schreiben immer in eigenem Namen aus. Eine andere Tutor:in eintragen oder wechseln können nur Admins.
+  - Bild-Adressen müssen mit `https://` beginnen.
   - Das Datum tippt man als `21.11.2026` oder `21.11.`, oder man wählt es im Kalender.
   - Die Zeit tippt man als `18:15` oder `1815`. «bis» füllt sich mit der Kursdauer selbst aus.
   - Fehlt etwas, steht unter dem Knopf, was noch fehlt.
@@ -181,6 +183,8 @@ Die Webseite verschickt Mails selbst, über **Azure Communication Services** mit
 - Ein verstecktes Feld, das nur Programme ausfüllen.
 - Eine Mindestzeit von 3 Sekunden zwischen dem Öffnen des Formulars und dem Absenden.
 - Dazu begrenzt die Webseite die Zahl der Versuche pro IP-Adresse (Login, Registrierung, Passwort vergessen).
+- Wer sein Passwort ändert oder zurücksetzt, wird auf allen anderen Geräten abgemeldet.
+- Höchstens 3 neue Mailadressen pro Stunde und Konto.
 
 Damit das funktioniert, braucht es bei Hostpoint vier DNS-Einträge für `peerskillslab.ch`:
 1× `ms-domain-verification`, den SPF-Eintrag und 2× DKIM. **Diese Einträge nicht löschen.**
@@ -258,6 +262,11 @@ Zugänge im Browser:
   - Die Standards für Einstellungen und Mails liegen in `server/siteSettings.js`.
   - Neue Seite: Schlüssel in `server/routes/content.js` (`ALLOWED_KEYS`) und Formular in `src/pages/AdminContent.jsx` eintragen.
 - **Rechte**: Der Schutz liegt im Backend (`server/middleware/`), das Frontend blendet nur Knöpfe aus.
+- **Sicherheits-Header** in `server/index.js`. Die Content Security Policy erlaubt nur Skripte der eigenen Seite,
+  Schriften von Google Fonts und Bilder von https-Adressen. **Wer einen neuen externen Dienst einbindet**
+  (z. B. ein Skript, eine Karte, ein Video), muss ihn dort ergänzen, sonst blockiert der Browser ihn.
+- **Datenbank-Zugang**: Nur Azure-Dienste dürfen zur Datenbank. Für direkten Zugriff vom eigenen Computer
+  im Azure-Portal kurz die eigene IP freigeben und danach wieder löschen.
 - **Tutor:in mit Kurs verknüpfen**: immer über `instructor_email`, nie über den Namen.
 - **Erinnerungen**: Sie laufen alle 15 Minuten im Server selbst (`server/reminders.js`). Das funktioniert, weil immer genau eine Instanz läuft.
 - **Herkunft**: Die Seite wurde ursprünglich mit «Base44» gebaut. Darum heissen manche Dinge im Code anders, als man erwarten würde.

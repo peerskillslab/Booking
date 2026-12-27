@@ -37,7 +37,21 @@ app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'SAMEORIGIN');               // nur die eigene Vorschau darf einbetten
-  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+  // Nur Skripte der eigenen Seite. Schriften von Google Fonts, Bilder auch von
+  // anderen https-Adressen (Kursbilder). Inline-Styles braucht React/Radix.
+  res.setHeader('Content-Security-Policy', [
+    "default-src 'self'",
+    "script-src 'self'",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+    "font-src 'self' https://fonts.gstatic.com data:",
+    "img-src 'self' data: blob: https:",
+    "connect-src 'self'",
+    "frame-src 'self'",
+    "frame-ancestors 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+  ].join('; '));
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   if (req.secure) res.setHeader('Strict-Transport-Security', 'max-age=15552000');
   next();

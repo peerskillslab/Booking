@@ -150,7 +150,11 @@ router.post('/', requireAuth, async (req, res) => {
       RETURNING *
     `, [
       id, course_id, course.title || course_title, user_email,
-      req.body.user_name || null,
+      // Name aus dem Konto, nicht aus der Anfrage (sonst fälschbar). Admins
+      // dürfen für andere buchen und den Namen dann mitgeben.
+      req.user.role === 'admin' && user_email !== req.user.email
+        ? (req.body.user_name || null)
+        : (req.user.full_name || null),
       status,
       req.body.notes || null,
       req.user.role === 'admin' ? (req.body.price_paid ?? 0) : 0,

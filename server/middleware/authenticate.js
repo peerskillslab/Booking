@@ -25,7 +25,9 @@ function authenticate(req, res, next) {
     // But since authenticate is called on every request, we need to make it async
     pool.query('SELECT * FROM users WHERE id = $1', [payload.sub])
       .then(result => {
-        req.user = result.rows[0] || null;
+        const user = result.rows[0] || null;
+        // Nach einem Passwortwechsel sind ältere Logins ungültig (siehe users.token_version)
+        req.user = user && (payload.tv || 0) === (user.token_version || 0) ? user : null;
         next();
       })
       .catch(() => {

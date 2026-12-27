@@ -210,6 +210,14 @@ function initDb() {
         console.log('⚠ email_verified migration failed:', err.message);
       }
 
+      // Login-Version: Wird beim Passwortwechsel erhöht. Logins (JWT) mit einer
+      // älteren Version gelten nicht mehr, so fliegt z. B. wer ein Konto übernommen hatte.
+      try {
+        await pool.query('ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0');
+      } catch (err) {
+        console.log('⚠ token_version migration failed:', err.message);
+      }
+
       // Kategorien und Kursrechte: Beim allerersten Start (Tabelle leer) die
       // bisher im Code hinterlegten Kategorien übernehmen und allen bestehenden
       // Tutor:innen alle Kategorien geben, damit niemand ausgesperrt wird.

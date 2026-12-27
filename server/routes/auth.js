@@ -40,6 +40,20 @@ const resetMailLimiter = rateLimit({
   limit: 3,
   keyGenerator: (req) => `reset:${emailOf(req)}`,
 });
+// Neue Mailadresse im Profil: höchstens 3 pro Stunde und Konto. Jeder Wechsel
+// schickt einen Code an die neue Adresse, sonst liessen sich fremde Postfächer zumüllen.
+const emailChangeLimiter = rateLimit({
+  ...limiterDefaults,
+  windowMs: 60 * 60 * 1000,
+  limit: 3,
+  keyGenerator: (req) => `email:${req.user?.id || ipKeyGenerator(req.ip)}`,
+});
+function limitEmailChange(req, res, next) {
+  const newEmail = String(req.body?.email ?? '').toLowerCase().trim();
+  if (!req.user || !newEmail || newEmail === req.user.email) return next();
+  return emailChangeLimiter(req, res, next);
+}
+
 // Bestätigungscode: Eingabe und erneutes Senden pro Konto
 const verifyLimiter = rateLimit({
   ...limiterDefaults,
@@ -79,7 +93,7 @@ function hashResetToken(token) {
 }
 
 function makeToken(user) {
-  return jwt.sign({ sub: user.id, email: user.email, role: user.role }, JWT_SECRET, {
+  return jwt.sign({ sub: user.id, email: user.email, role: user.role, tv: user.token_version || 0 }, JWT_SECRET, {
     expiresIn: TOKEN_TTL,
   });
 }
@@ -184,7 +198,7 @@ router.get('/me', requireAuthAllowUnverified, async (req, res) => {
 });
 
 // PATCH /api/auth/me
-router.patch('/me', limitPasswordChange, requireAuthAllowUnverified, async (req, res) => {
+router.patch('/me', limitPasswordChange, requireAuthAllowUnverified, limitEmailChange, async (req, res) => {
   try {
     const pool = getPool();
     const { full_name, studienjahr, password, current_password, email } = req.body;
@@ -245,7 +259,11 @@ router.patch('/me', limitPasswordChange, requireAuthAllowUnverified, async (req,
     const updates = {};
     if (full_name !== undefined) updates.full_name = full_name;
     if (studienjahr !== undefined) updates.studienjahr = studienjahr;
-    if (password) updates.password_hash = await bcrypt.hash(password, 10);
+    if (password) {
+      updates.password_hash = await bcrypt.hash(password, 10);
+      // Alle anderen Logins (andere Geräte, fremde Sitzungen) abmelden
+      updates.token_version = (req.user.token_version || 0) + 1;
+    }
     if (email !== undefined) updates.email = email.toLowerCase().trim();
     const emailChanged = email !== undefined && updates.email !== req.user.email;
     // Neue Adresse muss wieder bestätigt werden
@@ -253,7 +271,7 @@ router.patch('/me', limitPasswordChange, requireAuthAllowUnverified, async (req,
 
     if (Object.keys(updates).length === 0) return res.json(sanitize(req.user));
 
-    const { setClause, values, nextParam } = buildUpdate(updates, ['full_name', 'studienjahr', 'password_hash', 'email', 'email_verified']);
+    const { setClause, values, nextParam } = buildUpdate(updates, ['full_name', 'studienjahr', 'password_hash', 'email', 'email_verified', 'token_version']);
     values.push(req.user.id);
 
     // Die Mailadresse steht auch in Buchungen, Kursen und Vorlagen. Alles in
@@ -283,7 +301,8 @@ router.patch('/me', limitPasswordChange, requireAuthAllowUnverified, async (req,
     const updatedResult = await pool.query('SELECT * FROM users WHERE id = $1', [req.user.id]);
     const updated = updatedResult.rows[0];
     if (emailChanged) await sendVerificationCode(updated, { force: true });
-    res.json(sanitize(updated));
+    // Nach einem Passwortwechsel ist der bisherige Login ungültig: neuen mitgeben
+    res.json(password ? { ...sanitize(updated), token: makeToken(updated) } : sanitize(updated));
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Internal server error' });
@@ -382,7 +401,11 @@ router.post('/reset-password', resetLimiter, async (req, res) => {
 
     const hash = await bcrypt.hash(password, 10);
     // Wer den Link aus der Mail nutzt, hat Zugriff auf das Postfach: Adresse gilt als bestätigt
-    await pool.query('UPDATE users SET password_hash = $1, email_verified = TRUE WHERE id = $2', [hash, claim.rows[0].user_id]);
+    // Neues Passwort meldet alle bestehenden Logins ab (token_version)
+    await pool.query(
+      'UPDATE users SET password_hash = $1, email_verified = TRUE, token_version = token_version + 1 WHERE id = $2',
+      [hash, claim.rows[0].user_id]
+    );
 
     res.json({ message: 'Passwort erfolgreich geändert.' });
   } catch (err) {
